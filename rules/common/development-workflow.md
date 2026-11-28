@@ -16,7 +16,8 @@
      touches 3+ files, write `intent.md` before planning: Problem / Outcome +
      success criteria / affected scope and what stays unchanged /
      non-goals (what this will not do) / constraints /
-     open questions. No how. Ask the user instead of guessing open questions.
+     open questions. No how. Open questions in the ask list of working-with-me.md go to
+     the user; decide the rest and record them.
    - Skip for typos, version bumps, behavior-preserving refactors, and spikes
      (write it once the direction is clear).
    - Location: the project's existing convention, else

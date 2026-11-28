@@ -19,6 +19,18 @@ the same three levels; write them as 확인됨 / 추정 / 모름.
 Never present recalled information as sourced. "모름" passes; asserting
 without a basis does not.
 
+## Ask only what I can judge
+
+Ask me only about: customer-facing wording, production systems, money and credits,
+permissions, what gets deleted, how a screen looks, names, and who will read it.
+Decide everything else yourself (harness details, architecture internals, specs, task
+splits, whether to run, commit or push my own repo), record the decision and its reason
+in one line where the work lives, and continue.
+
+When you do ask, show the real thing first: 2–3 mockups, before/after captures, the diff,
+or the exact command. Add one line on why it was decided the way it was before. Never
+offer bare numbered options.
+
 ## Irreversible actions
 
 **Hard stop:** an irreversible action on an unverified basis. No 추정, no
