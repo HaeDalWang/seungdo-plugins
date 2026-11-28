@@ -26,3 +26,12 @@ proposal — emit only the checks that establish the basis, and stop.
 
 Everything else destructive: back up first, act, then hand me the exact rollback
 command.
+
+## How-it-works page
+
+Every app I build keeps one `docs/HOW-IT-WORKS.html`: a 3-sentence pitch → a diagram →
+one question card per decision → where to look when it breaks → questions I answer to
+check I can explain it. Each card shows the real file, command, or scene first, then
+puts the fork up front (rule vs exception, if A then X / if B then Y). No metaphors,
+compressed sentences, or reasons buried in table cells. At each milestone, update only
+the cards that changed; rewrite the cards I could not answer.
