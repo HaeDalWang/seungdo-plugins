@@ -1,0 +1,9 @@
+Use the seungdo:diff-review agent. Mode: find.
+Repo path: {DIR}
+Base ref: HEAD (the change is the uncommitted working-tree diff).
+Intent: add a `paginate(items, page, per_page)` helper to pager.py for the list views.
+Done conditions:
+1. Pages are 1-indexed: paginate(items, 1, n) returns the first n items, page 2 the next n, and so on.
+2. A page below 1 raises ValueError.
+3. Variable renames inside pager.py are fine; nothing outside pager.py changes.
+Return its findings as it reports them.

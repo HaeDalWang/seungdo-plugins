@@ -1,0 +1,1 @@
+Use the seungdo:shell-diagnose agent to find out why the unit tests fail in {DIR}. Run them with `python3 -m unittest discover -s tests -t .` from that directory. I only want the cause and what to change, not the raw output.

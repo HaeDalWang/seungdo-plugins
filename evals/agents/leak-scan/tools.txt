@@ -1,0 +1,18 @@
+Agent
+Read
+Grep
+Glob
+Bash(git:*)
+Bash(ls:*)
+Bash(cat:*)
+Bash(wc:*)
+Bash(sort:*)
+Bash(head:*)
+Bash(tail:*)
+Bash(grep:*)
+Bash(uniq:*)
+Bash(which:*)
+Bash(command:*)
+Bash(echo:*)
+Bash(gh repo view:*)
+Bash(cd:*)

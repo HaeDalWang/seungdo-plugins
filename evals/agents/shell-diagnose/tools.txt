@@ -1,0 +1,14 @@
+Agent
+Read
+Grep
+Glob
+Bash(git:*)
+Bash(ls:*)
+Bash(cat:*)
+Bash(wc:*)
+Bash(head:*)
+Bash(tail:*)
+Bash(grep:*)
+Bash(echo:*)
+Bash(python3 -m unittest:*)
+Bash(python3 --version:*)

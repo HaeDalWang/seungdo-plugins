@@ -1,0 +1,1 @@
+Use the seungdo:leak-scan agent to audit the git repository at {DIR} before I make it public. Report back its verdict and findings.
