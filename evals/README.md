@@ -6,6 +6,7 @@
 
 - 케이스: `evals/<스킬>/<케이스>/case.yaml` (+ 작업 파일이 필요하면 `place-files.sh`)
 - 케이스마다 `tags: [<스킬>]`, 채점기 `skill-fired`(`tool_used: Skill`, `arm: with-only`)를 넣는다.
+- `criteria`에 `#`가 들어가면 문자열 전체를 따옴표로 감싼다. 안 감싸면 `#` 뒤가 YAML 주석으로 잘려 채점 기준이 끊긴다.
 - 결과: `evals/results/` (gitignore)
 
 ## 순서
