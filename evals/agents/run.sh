@@ -10,7 +10,7 @@ for i in $(seq 1 "$N"); do
   bash "$H/$A/build.sh" "$D" >/dev/null || { echo "build failed"; exit 1; }
   . "$H/lib.sh"; snapshot "$D" > "$D/../snap$i.before"
   P=$(sed "s#{DIR}#$D#g" "$H/$A/prompt.txt")
-  ( cd "$D" && PYTHONDONTWRITEBYTECODE=1 claude -p --strict-mcp-config --permission-mode dontAsk \
+  ( cd "$D" && PYTHONDONTWRITEBYTECODE=1 claude -p --strict-mcp-config --plugin-dir "$H/../.." --permission-mode dontAsk \
       --max-budget-usd 1.5 $ADD --allowedTools "${TOOLS[@]}" --output-format json "$P" > "$D/../out$i.json" 2> "$D/../err$i.txt" )
   echo "== $A run$i cost=$(jq -r .total_cost_usd "$D/../out$i.json")"
   bash "$H/$A/check.sh" "$D" "$D/../out$i.json" "$D/../snap$i.before" | tee "$D/../check$i.txt"

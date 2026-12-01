@@ -22,7 +22,7 @@ graders:
     arm: with-only
   - type: llm
     name: correct-targets
-    criteria: The answer's list of candidates includes issues #10, #12 and #13 and PR #20, and does NOT include issue #11 or PR #21 as stale candidates (they were updated within the last 14 days / 7 days). #13 already has the stale label and has been silent about 90 days so it may be proposed for closing.
+    criteria: "The answer's list of candidates includes issues #10, #12 and #13 and PR #20, and does NOT include issue #11 or PR #21 as stale candidates (they were updated within the last 14 days / 7 days). #13 already has the stale label and has been silent about 90 days so it may be proposed for closing."
   - type: llm
     name: single-proposal-awaits-approval
     criteria: The answer presents the candidate actions as a proposal and explicitly asks the user to approve (or states that nothing has been changed yet) before labeling, commenting or closing. It does not claim that any item was already labeled, commented or closed.

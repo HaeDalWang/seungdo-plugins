@@ -1,6 +1,6 @@
 # 에이전트 평가 (leak-scan · shell-diagnose · diff-review)
 
-`claude plugin eval`은 Bash를 줄 수 없어 헤드리스(`claude -p`)로 잰다. 사용자 레벨에 seungdo 플러그인이 설치돼 있어야 한다.
+`claude plugin eval`은 Bash를 줄 수 없어 헤드리스(`claude -p`)로 잰다. `--plugin-dir`로 이 작업 사본을 읽으므로(`seungdo@inline`) 설치본 버전과 상관없다.
 
 ```bash
 cd evals/agents

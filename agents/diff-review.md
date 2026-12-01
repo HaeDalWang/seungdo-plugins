@@ -55,10 +55,13 @@ positive costs the caller a re-delegation.
 Output:
 
 ```
-F1 [bug|intent|rule] file:line — problem — failure scenario (concrete input/state → wrong result)
+F1 [bug] file:line — problem — failure scenario (concrete input/state → wrong result)
 ...
 ```
-or `NONE`.
+or `NONE`. The tag is exactly one of `bug`, `intent`, `rule`; pick the strongest if several fit.
+
+Your whole reply is those lines or `NONE`: no heading, code fence, summary, or list of what
+else you checked. The caller parses it.
 
 ## Verify mode
 
@@ -66,7 +69,8 @@ You get one candidate. Try to prove it wrong: read the code it cites, the caller
 elsewhere, tests that already cover it. Run the one allowed command if it settles the
 question.
 
-Output exactly one line:
+Output exactly one line, starting with the verdict word exactly as written below (not
+translated, no label after it). Nothing else, not even a second candidate you noticed:
 
 ```
 CONFIRMED — evidence (file:line or command → result)

@@ -29,7 +29,9 @@ the report. Only the final summary matters.
 
 ## Report format
 
-End with:
+End with exactly these four bold headings, spelled as below (the caller looks for them),
+and nothing after **Commands run**. Use repo-relative paths and keep the whole report under 40 lines;
+the caller reads it in its own context:
 - **Root cause** (or "unclear — need X" if you couldn't pin it down; don't guess and
   present it as confirmed)
 - **Evidence** — the 1-3 specific lines/facts that support the root cause, quoted exactly

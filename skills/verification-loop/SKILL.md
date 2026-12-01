@@ -1,6 +1,6 @@
 ---
 name: verification-loop
-description: "Prove a code change works before claiming it is done: run the project's own build, type, lint, and test commands and report the evidence. Use after a non-trivial code change in a repo that has build/test tooling, before a PR, or after a refactor. Skip for docs-only edits, config tweaks, and one-off ops commands — rerunning the proving command is enough there."
+description: "Prove a code change works before claiming it is done: run the project's own build, type, lint, and test commands and report the evidence. Use after a non-trivial code change in a repo that has build/test tooling, before a PR, or after a refactor. Also use when the user asks whether a code change is finished or working — 다 됐어?, 확인해줘, 잘 돌아가?, PR 올려도 돼? — in such a repo. Skip for docs-only edits, config tweaks, and one-off ops commands — rerunning the proving command is enough there."
 license: MIT
 metadata:
   origin: ECC
