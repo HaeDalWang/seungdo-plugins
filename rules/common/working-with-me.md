@@ -38,6 +38,8 @@ proposal — emit only the checks that establish the basis, and stop.
 
 Everything else destructive: back up first, act, then hand me the exact rollback
 command.
+Put local backups in `~/.local/share/_ttl/<what>-YYYYMMDD/`; a daily job deletes
+entries there 14 days after they arrive. A backup that must outlive that goes elsewhere: say where.
 
 ## How-it-works page
 
