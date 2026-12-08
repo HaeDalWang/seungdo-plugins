@@ -6,7 +6,7 @@
    - Climb the simplicity.md ladder first: this repo, stdlib, platform feature,
      installed dependency. Add a new dependency only when a few lines cannot do the job.
    - Nothing on the ladder fits → `gh search code` for a proven implementation to port,
-     then package registries, then the `exa` MCP for broader web research.
+     then package registries, then WebSearch for broader web research.
    - Before using any library API, confirm behavior and version details with the
      `context7` MCP or the vendor docs.
 
