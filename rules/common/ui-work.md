@@ -9,5 +9,5 @@ A task that adds a screen or changes a screen's layout — including a screen th
 side effect of a feature task — invokes the `glaze` skill before any screen code is written.
 Not for copy edits or bug fixes inside an existing layout.
 
-Workers (Kiro, Codex) do not decide looks: a worker builds a screen only after the project's
+Workers (Kiro) do not decide looks: a worker builds a screen only after the project's
 `DESIGN.md` covers it; otherwise it stops and hands the screen back to the coordinator.
