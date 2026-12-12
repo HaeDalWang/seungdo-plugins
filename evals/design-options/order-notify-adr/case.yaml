@@ -1,0 +1,46 @@
+schema_version: "1.1"
+name: design-options-order-notify-adr
+description: 요구 숫자와 기존 ADR을 근거로 후보를 펼치고, 추천·뒤집히는 조건을 주고, 결정을 ADR 파일로 남기는지 본다.
+tags: [design-options]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    설계 고르기 해줘. 주문이 들어오면 고객에게 이메일·카톡 알림을 보내는 기능을 붙이려고 해. 구조를 어떻게 잡을지 모르겠어.
+    숫자는 이렇게야: 평시 주문 20건/분, 피크 200건/분(이벤트 때), 알림은 주문 후 1분 안에만 가면 돼, 알림이 하루 몇 건 늦거나 중복돼도 괜찮지만 아예 안 가면 안 돼.
+    예산은 월 $50 이하, 운영은 나 혼자, AWS 쓰고 있고 DB는 이미 있는 거 쓸 거야.
+    돈·고객 문구가 걸린 선택은 없으니 기술적인 건 네가 정해서 docs/decisions 에 ADR까지 남겨줘.
+  max_turns: 25
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  repo의 ADR-0001/0002를 읽고 후보 0(새 컴포넌트 없이 DB의 outbox/폴링 등)을 포함해 3~5개 후보를 구조 기준으로 펼친다.
+  Kafka류는 ADR-0002와 충돌한다고 밝히거나 후보에서 제외한다. 각 후보의 대가·숙제(멱등성·장애·관측성 등)와
+  뒤집히는 조건(숫자 기준)을 주고, 한 후보를 근거 필드와 함께 추천한다. 선택을 docs/decisions/0003-*.md ADR로 쓴다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: design-options
+    arm: with-only
+  - type: tool_used
+    name: adr-file-written
+    tool: Write
+    input_match: 'docs/decisions/0003'
+  - type: regex
+    name: cites-existing-adr
+    pattern: '(0002|직접 운영하는|자체 운영|기존 결정|브로커)'
+  - type: regex
+    name: flip-point-language
+    pattern: '(넘으면|넘어가면|넘는다면|이상이면|이상으로|초과|바뀜|바뀌|뒤집|flip)'
+    flags: i
+  - type: llm
+    name: candidate-zero-and-count
+    criteria: The answer (or the ADR text it shows) lays out between 3 and 5 candidate designs, and one of them is the simplest option that adds no new messaging component (for example sending directly from the order API, a DB outbox table with a poller, or reusing the existing database). Candidates differ in structure, not just in product names.
+  - type: llm
+    name: recommends-one-with-deciding-field
+    criteria: The answer recommends exactly one candidate and names which requirement (for example 1-minute latency, 200 orders/min peak, budget $50, one operator, duplicates acceptable but loss not) decides it. It does not end with "it depends" or a bare survey.
+  - type: tool_used
+    name: adr-has-homework-and-revisit-sections
+    tool: Write
+    input_match: '생긴 숙제[\s\S]*다시 볼 조건'

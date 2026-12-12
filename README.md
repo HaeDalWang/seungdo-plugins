@@ -7,7 +7,7 @@ AWS·Kubernetes 운영과 고객 응대에서 반복하던 판단과 말투를 C
 
 ```
 /plugin marketplace add HaeDalWang/seungdo-plugins
-/plugin install seungdo@seungdo-plugins          # 스킬 6개 + 에이전트 3개
+/plugin install seungdo@seungdo-plugins          # 스킬 7개 + 에이전트 3개
 /plugin install eks-upgrade-skills@seungdo-plugins   # 선택: EKS 업그레이드 (별도 저장소에서 받아옴)
 ```
 
@@ -62,6 +62,7 @@ cp -R seungdo-plugins/rules/common ~/.claude/rules/
 | [`seonbi-rca`](skills/seonbi-rca/SKILL.md) | 장애 원인 찾기. 증상 고정 → 같은 에러 사례 검색 → 가설 2개 이상 → 실제 시스템으로 확인 → 고친 뒤 재확인 | `장애`, `트러블슈팅`, `원인 분석`, 운영 변경 전 |
 | [`katalk`](skills/katalk/SKILL.md) | 고객에게 보낼 메신저 답장을 저자 말투로 쓰거나 초안을 검토 | `카톡`, `뭐라고 보내`, `회신` |
 | [`grilling`](skills/grilling/SKILL.md) | 계획 전에 빠진 결정을 질문으로 꺼냄. 질문마다 추천 답과 이유, 끝나면 결정 기록 | `질문해줘`, `빠진 거 물어봐`, `따져봐` |
+| [`design-options`](skills/design-options/SKILL.md) | 만들기 전에 설계 후보 3~5개를 내 요구 숫자에 대보고, 하나를 추천하고, 고른 이유를 ADR로 남김 | `설계 고르기`, `어떤 구조가 맞아`, `이거 어떻게 설계해` |
 | [`verification-loop`](skills/verification-loop/SKILL.md) | "다 됐어요" 전에 프로젝트의 빌드·타입·린트·테스트를 실제로 돌려 증거를 보임 | 기능 완성, PR 직전, 리팩터링 후 |
 | [`github-ops`](skills/github-ops/SKILL.md) | `gh`로 이슈·PR·CI 관리. 남이 쓴 PR·이슈 내용은 신뢰하지 않음 | `이슈 정리`, `PR 확인`, `CI 깨졌다` |
 | [`eks-upgrade-skills`](https://github.com/HaeDalWang/eks-upgrade-skills) ↗ | Terraform 관리 EKS를 한 버전씩, 단계마다 스크립트 게이트를 통과해야 다음으로 가는 방식으로 업그레이드 (별도 저장소, 같은 마켓플레이스) | `EKS 업그레이드` |
@@ -201,6 +202,18 @@ AWS 에서 타겟그룹 이름은 계정과 리전 단위로 유일해야 하는
 ```
 
 초안을 주고 "검토해 줘"라고 하면 파일은 안 고치고 🔴 사실 오류 / 🟡 오해 소지 / 🟢 오타 순서로 짚어요.
+
+### `design-options` — 설계 고르기
+
+"이거 어떻게 만들지?"에 설계 하나만 답하거나 "상황에 따라 다릅니다"로 끝나는 걸 막아요.
+
+1. **요구 카드:** 규모·지연·손실 허용·예산·운영 인력을 숫자로. 모르는 값은 `모름`으로 두고 진행.
+2. **후보 3~5개:** 0번은 항상 새 부품 없이 되는 가장 단순한 안. 나머지는 요구 하나라도 0번보다 나아야 남음.
+3. **대가:** 후보마다 멱등성·장애 처리·관측성처럼 새로 생기는 숙제를 적음.
+4. **뒤집히는 조건:** "피크가 2,000 RPS를 넘으면 후보 2"처럼 추천이 바뀌는 지점.
+5. **추천 하나 → 선택 → ADR.** 기존 ADR과 부딪히는 후보는 어느 결정과 부딪히는지 밝힘.
+
+요구 자체가 아직 흐릿하면 `grilling`이 먼저예요.
 
 ### `eks-upgrade-skills` ↗
 
