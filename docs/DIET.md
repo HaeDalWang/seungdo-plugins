@@ -62,3 +62,63 @@
 
 - 결과 요약은 `evals/results/diet-YYYY-MM.md`(gitignore)에 쓰고, 보관한 항목은 커밋 메시지에 Full/Full−X/Bare 점수를 남긴다.
 - 훅·복사본 만드는 스크립트는 첫 실행 때 만든다. 미리 만들지 않는다.
+
+## 실행 순서 (첫 회: 2026-12-19~20 주말)
+
+### 0. 지금 케이스 현황 (2026-12-16)
+
+| 대상 | 케이스 | 재는 도구 | 사용자 설정 격리 |
+| --- | --- | --- | --- |
+| seonbi 4 · seonbi-rca 5 · grilling 5 · katalk 4 · github-ops 3 · design-options 1 | 22 | `plugin eval` | 됨(확인됨) |
+| verification-loop | 0(`evals/verification-loop/headless`는 `claude -p`) | `claude -p` | 안 됨 |
+| 에이전트 3개 | `evals/agents/*` | `claude -p --plugin-dir` | 안 됨 |
+| rules 8개 | 0 | 없음 | — |
+| canary·일상 케이스 | 0 | — | — |
+
+`claude -p` 계열은 내 `~/.claude/rules`·CLAUDE.md·설치된 seungdo 플러그인이 양쪽에 다 들어간다. 그래서 1단계 Full vs Bare에서는 빼고 4단계에서 따로 본다.
+
+### 1. 케이스 채우기 (첫 회만, 가장 오래 걸림)
+
+1. canary: `evals/_canary/case.yaml`, 태그 `canary`. Full에서 rules 문구 하나와 스킬 이름 하나가 YES, Bare에서 둘 다 NO인지 regex로 본다. 형식은 2026-12-16 실험 케이스와 같다(`schema_version: "1.1"`, `execution.prompt`, `graders`).
+2. rules: 규칙 파일마다 효과 케이스 1~2개를 `evals/rules-<파일명>/`에 만든다. 과정 규칙은 `tool_used` 채점기로 잰다.
+3. 일상 케이스 3개: `evals/daily/`. 어느 항목도 겨냥하지 않는 평범한 작업(작은 버그 설명, 명령 하나 묻기, 짧은 문서 수정)이다.
+4. 기존 채점기 중 플러그인 고유 용어만 보는 것은 이름 앞에 `format-`/`outcome-`를 붙이며 가린다(4절).
+
+### 2. Full 복사본 만들기
+
+```bash
+F=$(mktemp -d)/seungdo-full
+rsync -a --exclude .git --exclude evals/results ./ "$F/"
+mkdir -p "$F/hooks"
+cat > "$F/hooks/hooks.json" <<'EOF'
+{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat \"${CLAUDE_PLUGIN_ROOT}\"/rules/common/*.md"}]}]}}
+EOF
+claude plugin validate "$F" --strict
+```
+
+### 3. Full vs Bare
+
+```bash
+claude plugin eval "$F" --trust-plugin --scaffold --model opus --judge-model sonnet \
+  --allow-tools Write Edit WebSearch --runs 3 -j 3 --no-publish --max-cost-usd 20 \
+  --keep-temp --json evals/results/diet-2026-12-full-vs-bare.json
+```
+
+- `--allow-tools`는 양쪽에 똑같이 들어가므로 공정하다. Bash는 주지 않는다(`evals/README.md`: 0턴 실패).
+- canary가 어긋나면 결과를 버리고 원인부터 본다.
+- 상한에 걸리면(exit 2) 부분 결과로 진행하고 실제 비용을 7절에 적는다.
+
+### 4. `claude -p` 계열(에이전트·verification-loop)
+
+- 여기서는 "Full vs Full−X"만 잰다: 내 실제 환경 + 이 저장소 플러그인 있음 vs 없음.
+- 먼저 확인할 것(모름): 설치된 seungdo 플러그인이 "없음" 쪽에도 들어가는가. `--setting-sources project,local`로 사용자 설정(설치 플러그인 목록)을 빼면 빠지는지 canary 질문으로 본다. 빠지지 않으면 이번 회차에서는 이 계열을 건너뛰고 백로그에 적는다.
+
+### 5. Full−X (후보만)
+
+3·4단계에서 자기 케이스 차이가 0 이하인 항목마다 `$F`를 복사해 그 항목만 지우고(rule이면 `rules/common/<파일>` 삭제) 3단계 명령을 다시 돈다. 출력 파일 이름은 `diet-2026-12-minus-<항목>.json`.
+
+### 6. 정리
+
+1. `evals/results/diet-2026-12.md`에 표 하나를 쓴다: 항목 | Full | Full−X | Bare | 지난달 사용 횟수 | 판정(후보/유지/안전). 실행 기록(버전·모델·커밋)도 같이 쓴다.
+2. 첫 회라 보관은 하지 않는다(5절: 두 달 연속). 후보 목록과 표를 사용자에게 보여 준다.
+3. 만든 케이스(canary·rules·daily)는 커밋한다. `docs/BACKLOG.md`의 "마지막 실행"을 고치고, 7절 비용과 4절 `baseline` 채점기 확인 결과도 이 문서에 반영한다.
