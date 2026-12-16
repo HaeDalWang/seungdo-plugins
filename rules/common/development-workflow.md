@@ -23,6 +23,11 @@
    - Location: the project's existing convention, else
      `~/.local/share/intent/<repo>/YYYY-MM-DD-<topic>.md` (outside the repo; never commit).
    - Judge "done" against the Outcome, not against the plan.
+   - **Blindspot check** (only if the `blindspot-review` skill is installed): when a
+     design or plan is finished and it has handoffs between people, systems or AI
+     (approval flow, data or AI pipeline, multi-system process) or 3+ recorded decisions,
+     offer that skill in one line before building it or sending it to a decision-maker.
+     Run it on a yes; it is a long review.
 
 2. **TDD where it fits** — write the test first (RED), implement to pass it (GREEN),
    refactor (IMPROVE). See [testing.md](testing.md) for test scope. Not every
