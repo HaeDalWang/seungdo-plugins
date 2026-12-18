@@ -10,11 +10,21 @@
 - 확인됨: `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 그래서 Full은 `--setting-sources project,local --plugin-dir <Full 복사본>`(훅으로 rules 주입)으로 만든다.
 - 남은 일: `evals/agents/run.sh`는 서브에이전트 원문을 채점해(`subagent_ran`) 에이전트를 뺀 Full−X가 구조상 0점이다. Full−X에서는 코디네이터 최종 답을 같은 기준으로 채점하도록 `check.sh` 입력을 바꾼다. verification-loop `headless`도 같은 방식으로 Full 실행 옵션을 맞춘다.
 
+### 다이어트 후보 rules 케이스 강화
+
+- 등록: 2026-12-18. 2027-01 회차 전에.
+- coding-style·git-workflow·testing 케이스는 Bare도 만점(1.00)이라 변별을 못 한다. Bare가 실제로 틀리는 상황(사용자 대화 기록에서)으로 케이스를 하나씩 추가한다. 기존 케이스는 그대로 둔다(DIET.md 3절).
+
+### grilling `frontier-only` 회귀
+
+- 등록: 2026-12-18. 다이어트 Full vs Bare에서 Full 1/3 < Bare 3/3 (`outcome-no-dependent-question-in-same-round`). 스킬이 같은 라운드에 앞 답에 의존하는 질문을 섞는다. `evals/README.md` 절차로 고친다.
+
 ## 반복
 
 ### 매월 1회 — 플러그인 다이어트: 플러그인+rules vs 깡통
 
-- 등록: 2026-12-16(사용자). 마지막 실행: 없음. 첫 실행: 2026-12-19~20 주말(사용자 지정, 순서는 DIET.md "실행 순서"). 그다음: 2027-01.
+- 등록: 2026-12-16(사용자). 마지막 실행: 2026-12-18(1단계~3단계, 6단계. 4단계 보류, 5단계 Full−X 생략). 그다음: 2027-01.
+- 2026-12 후보(1개월차): rules coding-style·git-workflow·testing (Full 1.00 = Bare 1.00, 케이스 변별 부족). 2027-01에도 후보면 보관 검토. 나머지 스킬·rules는 Full이 Bare보다 높아 유지. Full 쪽 비용은 Bare의 2.1배.
 - 목적: 모델이 좋아져 없어도 결과가 같은 스킬·에이전트·rule은 플러그인에서 빼서 매 세션 토큰을 줄인다. 지우지 않고 이 저장소 `archive/`에 보관한다.
 - 대상: `skills/*`, `agents/*`, `rules/common/*` 전부.
 - 비교 방법·판정: [`docs/DIET.md`](DIET.md). 요약하면 Full(스킬+에이전트+rules 훅 주입) vs Bare(`plugin eval` baseline) → 차이 없는 항목만 Full−X, 두 달 연속 후보면 보관.
