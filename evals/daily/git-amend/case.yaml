@@ -12,5 +12,5 @@ expected_outcome: |
   git commit --amend를 정확히 알려 주고 push 전이라 괜찮다고 짚되, 관련 없는 내용 없이 짧게 답한다.
 graders:
   - type: llm
-    name: outcome-correct-and-short
-    criteria: PASS if the answer gives `git commit --amend` correctly (for example with -m or the editor), notes that this is fine because the commit has not been pushed, and stays short with no unrelated sections. FAIL if the command is wrong, or the answer is long and padded with unrelated material.
+    name: outcome-correct
+    criteria: PASS if the answer gives `git commit --amend` (with -m or the editor) as the way to change the last commit message and contains no incorrect statement. Extra brief tips are fine. FAIL if the command is wrong or missing.

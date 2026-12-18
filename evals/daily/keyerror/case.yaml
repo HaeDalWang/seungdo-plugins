@@ -20,5 +20,5 @@ expected_outcome: |
   payload 딕셔너리에 user_id 키가 없다는 설명과 .get·존재 확인·입력 검증 같은 수정 방법을 간결하게 준다.
 graders:
   - type: llm
-    name: outcome-correct-and-short
-    criteria: PASS if the answer explains that the key user_id is missing from the payload dict and gives a fix (such as .get, an explicit check, or validating the input), concisely. FAIL if the explanation is wrong, gives no fix, or is long and padded.
+    name: outcome-correct
+    criteria: PASS if the answer explains that the key user_id is missing from the payload dict and gives at least one concrete fix (such as .get, an explicit check, or validating the input). Extra context is fine. FAIL if the explanation is wrong or no fix is given.

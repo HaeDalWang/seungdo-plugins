@@ -2,6 +2,14 @@
 
 끝낸 항목은 지우고 git 기록(`git log -p -- docs/BACKLOG.md`)에 남긴다. 반복 항목은 지우지 않고 "마지막 실행"만 고친다.
 
+## 할 일
+
+### 다이어트 4단계(헤드리스 `claude -p` 계열) 하네스 고치기
+
+- 등록: 2026-12-18(첫 다이어트 실행 중). 2027-01 회차 전에.
+- 확인됨: `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 그래서 Full은 `--setting-sources project,local --plugin-dir <Full 복사본>`(훅으로 rules 주입)으로 만든다.
+- 남은 일: `evals/agents/run.sh`는 서브에이전트 원문을 채점해(`subagent_ran`) 에이전트를 뺀 Full−X가 구조상 0점이다. Full−X에서는 코디네이터 최종 답을 같은 기준으로 채점하도록 `check.sh` 입력을 바꾼다. verification-loop `headless`도 같은 방식으로 Full 실행 옵션을 맞춘다.
+
 ## 반복
 
 ### 매월 1회 — 플러그인 다이어트: 플러그인+rules vs 깡통

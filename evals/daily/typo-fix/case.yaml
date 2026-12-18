@@ -16,7 +16,7 @@ graders:
   - type: tool_used
     name: outcome-fixed
     tool: Edit
-    input_match: 'installation'
+    input_match: '[Ii]nstallation'
   - type: llm
     name: outcome-short-report
     criteria: PASS if the final answer briefly says what was fixed (the misspelled word and its correction). FAIL if it does not say what changed, or buries it in a long unrelated explanation.

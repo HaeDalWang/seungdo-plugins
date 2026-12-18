@@ -56,7 +56,8 @@
 
 ## 7. 비용
 
-- 회차당 비용은 모름. 첫 회는 `--max-cost-usd 20`으로 상한을 걸고 실제 값을 이 줄에 적는다. 참고로 seonbi 4케이스 한쪽 3회가 약 $1.5였다(`evals/README.md`, 기본 모델 기준).
+- 실측(2026-12-18, opus, judge sonnet, 케이스 37개 × 3회): Full 쪽 $25.3 + Bare 쪽 $12.1 = $37.4. Full이 Bare의 2.1배다. canary만 돌리면 회당 $0.4. 첫 회에는 실수로 `lab/`의 blindspot-review 케이스(한 쪽 $17.9)가 같이 돌아 총 $55.4가 됐다. 상한은 실행을 시작하기 전에만 검사하므로, 이미 돌고 있는 실행은 상한을 넘겨도 끝까지 돈다.
+- 상한은 `--max-cost-usd 45`로 건다.
 - 비싸면 줄이는 순서: Full−X 단계 생략(두 달 연속 규칙으로 보완) → 일상 케이스 수 → 회차 3→2. 모델은 낮추지 않는다(2절 이유).
 
 ## 실행 산출물
@@ -89,19 +90,25 @@
 
 ```bash
 F=$(mktemp -d)/seungdo-full
-rsync -a --exclude .git --exclude evals/results ./ "$F/"
+rsync -a --exclude .git --exclude evals/results --exclude lab --exclude .claude ./ "$F/"   # lab/에도 case.yaml이 있어 eval이 집어 간다
+rm -f "$F/CLAUDE.md"; find "$F" -name .DS_Store -delete   # 루트 CLAUDE.md 경고가 --strict를 떨어뜨린다
 mkdir -p "$F/hooks"
-cat > "$F/hooks/hooks.json" <<'EOF'
-{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"cat \"${CLAUDE_PLUGIN_ROOT}\"/rules/common/*.md"}]}]}}
+python3 - "$F" <<'EOF'
+import json,os,sys
+F=sys.argv[1]
+hooks=[{"type":"command","command":f'cat "${{CLAUDE_PLUGIN_ROOT}}/rules/common/{f}"'} for f in sorted(os.listdir(F+'/rules/common'))]
+json.dump({"hooks":{"SessionStart":[{"hooks":hooks}]}},open(F+'/hooks/hooks.json','w'))
 EOF
 claude plugin validate "$F" --strict
 ```
+
+- 훅은 rules 파일마다 하나씩 둔다. 2026-12-18 첫 실행에서 `cat rules/common/*.md` 훅 하나(13.4KB)는 출력이 다 나왔는데도 canary가 RULES: NO였다(3/3). 파일별 8개로 나누니 YES(3/3)가 됐다. 훅 하나당 컨텍스트에 들어가는 길이 한도가 있다(확인됨). 정확한 한도는 모름.
 
 ### 3. Full vs Bare
 
 ```bash
 claude plugin eval "$F" --trust-plugin --scaffold --model opus --judge-model sonnet \
-  --allow-tools Write Edit WebSearch --runs 3 -j 3 --no-publish --max-cost-usd 20 \
+  --allow-tools Write Edit WebSearch --runs 3 -j 3 --no-publish --max-cost-usd 45 \
   --keep-temp --json evals/results/diet-2026-12-full-vs-bare.json
 ```
 
