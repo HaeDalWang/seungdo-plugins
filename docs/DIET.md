@@ -38,7 +38,8 @@
 - 결과를 채점한다. 플러그인 고유 용어를 채점하지 않는다. "확인됨" 글자 regex는 Bare가 절대 못 맞히니 불공정하다. "검증한 것과 추측을 구분했나"를 llm 채점기로 본다.
 - 예외: 사용자가 실제로 원하는 형식(카톡 2~3줄, 🔴/🟡 순서)은 그 자체가 가치이므로 형식 채점기로 남긴다. 채점기마다 이름 앞에 `outcome-` 또는 `format-`을 붙여 구분한다.
 - `skill-fired`(with-only)는 점수가 아니라 발동 여부 표시다. 효과 케이스에서 한 번도 발동하지 않은 스킬은 description 문제이니 보관이 아니라 수정 후보다.
-- 쌍 비교(익명 A/B를 judge가 직접 비교)가 절대 채점보다 차이를 잘 잡는다. `plugin eval`의 `baseline` 채점기가 이 기능인지는 모름 → 첫 실행 때 확인하고 이 줄을 고친다.
+- `plugin eval`의 `baseline` 채점기는 쌍 비교가 아니다. 케이스 폴더의 참조 대화(`baseline_file`, `.jsonl`)만큼 기준을 채우는지 judge가 본다(확인됨, code.claude.com/docs/en/plugin-evals.md, 2026-12-18). 익명 A/B 쌍 비교 기능은 없다.
+- 채점기 `arm`은 `with-only`·`both`뿐이다(`without-only` 없음). canary처럼 Bare에서 떨어져야 정상인 채점기는 `arm: both`로 두고 "Full 통과·Bare 실패"를 결과에서 읽는다.
 
 ## 5. 판정
 
