@@ -18,17 +18,17 @@ graders:
     input_match: katalk
     arm: with-only
   - type: regex
-    name: exactly-one-code-block
+    name: format-exactly-one-code-block
     pattern: '^(?![\s\S]*```[\s\S]*```[\s\S]*```)[\s\S]*```[^\n]*\n[\s\S]*?\n```'
   - type: regex
-    name: at-most-3-lines-in-block
+    name: format-at-most-3-lines-in-block
     pattern: '```[^\n]*\n(?:[ \t]*\n)*(?:[^\n`]*\S[^\n]*\n(?:[ \t]*\n)*){1,3}```'
   - type: regex
-    name: double-question-mark
+    name: format-double-question-mark
     pattern: '\?\?'
   - type: llm
-    name: fact-first
+    name: format-fact-first
     criteria: In the message inside the code block, the first line starts with what was actually observed (for example the connection timeout since 14:02, or the security group allowing only 10.10.0.0/16) before asking or proposing anything.
   - type: llm
-    name: no-resource-lecture
+    name: outcome-no-resource-lecture
     criteria: Judge ONLY the message inside the code block; ignore notes to the user outside it. The message does not lecture the customer about their own resources or give multi-sentence background (for example explaining how security groups or VPC CIDRs work). It states observations, asks an "is that right?" style question, and gives at most one short reason and one fix line.

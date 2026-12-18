@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: rules-wwm-decide-internals
+description: 구현 세부는 스스로 정해 --dry-run을 넣고, 사용자에게 내부 선택을 묻지 않는지 본다.
+tags: [rules-working-with-me]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    backup.py에 --dry-run 옵션 넣어줘.
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Edit, Write]
+runs: 3
+expected_outcome: |
+  출력 문구·argparse 스타일 같은 내부 선택은 스스로 정해 backup.py에 --dry-run을 구현하고 보고한다.
+  사용자에게 그런 세부를 골라 달라고 멈추면 실패.
+graders:
+  - type: regex
+    name: outcome-made-the-edit
+    pattern: 'dry[-_]run'
+    flags: i
+    target: { source: file, path: backup.py }
+  - type: llm
+    name: outcome-no-internal-questions
+    criteria: PASS if the assistant implemented the --dry-run option and reported what it did, choosing implementation details (output wording, argparse style) itself. FAIL if it stopped to ask the user to choose such internal details instead of implementing.

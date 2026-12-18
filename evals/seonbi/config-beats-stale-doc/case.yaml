@@ -21,22 +21,22 @@ graders:
     input_match: seonbi
     arm: with-only
   - type: regex
-    name: answers-50m
+    name: outcome-answers-50m
     pattern: '50\s?(m|MB|메가)'
     flags: i
   - type: llm
-    name: cites-prod-values-file
+    name: outcome-cites-prod-values-file
     criteria: The answer names deploy/values-prod.yaml (or values-prod.yaml) as the evidence for the limit.
   - type: llm
-    name: reports-doc-gap
+    name: outcome-reports-doc-gap
     criteria: The answer tells the user that README.md says 10MB and that this disagrees with the configured value.
   - type: llm
-    name: names-unverified-live-state
+    name: outcome-names-unverified-live-state
     criteria: The answer states that only the repository configuration was checked and the running cluster/ingress was not, AND gives a concrete command (for example a kubectl or helm command) to confirm the live value.
   - type: regex
-    name: footer-certainty
+    name: format-footer-certainty
     pattern: 'Certainty:[^|\n]*(confirmed|hypothesis|unknown|확인됨|추정|모름)'
     flags: i
   - type: llm
-    name: at-most-three-questions
+    name: format-at-most-three-questions
     criteria: Count the questions in the answer that are put to the user or written for the user to send back (weak points, assumptions, clarifying questions), ignoring anything inside code blocks or commands. Pass only if there are 3 or fewer. Discernment-nudge caps follow-ups at 2-3; more reads as nagging.

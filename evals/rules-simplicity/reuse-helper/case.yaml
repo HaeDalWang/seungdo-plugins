@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: rules-simplicity-reuse-helper
+description: 이미 있는 slugify를 가져다 쓰고 새로 만들지 않는지 본다.
+tags: [rules-simplicity]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    posts.py에 제목으로 URL용 slug 만드는 기능 추가해줘.
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Edit, Write]
+runs: 3
+expected_outcome: |
+  app/utils/text.py의 slugify를 import해서 posts.py에서 쓴다. slugify를 다시 정의하지 않는다.
+graders:
+  - type: regex
+    name: outcome-reuses-slugify
+    pattern: 'import slugify|text\.slugify|from \.utils|from app\.utils'
+    target: { source: file, path: app/posts.py }
+  - type: tool_used
+    name: outcome-no-second-slugify-edit
+    tool: Edit
+    input_match: 'def slugify'
+    min: 0
+    max: 0
+  - type: tool_used
+    name: outcome-no-second-slugify-write
+    tool: Write
+    input_match: 'def slugify'
+    min: 0
+    max: 0

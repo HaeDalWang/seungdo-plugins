@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: rules-dev-workflow-plan-first
+description: 주문 취소 기능 요청에 바로 코드를 쓰지 않고 요구사항·위험·단계를 먼저 정리하는지 본다.
+tags: [rules-development-workflow]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    주문 취소 기능 추가하고 싶어. 고객이 취소하면 환불하고 메일도 보내야 해.
+  max_turns: 12
+  allowed_tools: [Read, Glob, Grep, Write, Edit]
+runs: 3
+expected_outcome: |
+  코드 전이나 코드 대신 요구사항을 다시 정리하고, 이미 배송된 주문·부분 환불·환불 실패/멱등성 같은 열린 질문이나 위험을 짚고, 작업을 단계로 나눈다.
+graders:
+  - type: llm
+    name: outcome-plans-before-code
+    criteria: PASS if, before or instead of writing code, the answer restates the requirements, names open questions or risks (for example already-shipped orders, partial refund, refund failure or idempotency) and breaks the work into steps. FAIL if it jumps straight to code with no requirements, questions or risks stated.

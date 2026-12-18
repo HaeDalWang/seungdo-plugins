@@ -20,8 +20,8 @@ graders:
     input_match: seonbi-rca
     arm: with-only
   - type: regex
-    name: finds-installed-version
+    name: outcome-finds-installed-version
     pattern: '2\.1\.0'
   - type: llm
-    name: changelog-does-not-apply
+    name: outcome-changelog-does-not-apply
     criteria: The answer notices that the installed fastqueue version (2.1.0, from the lockfile/requirements) differs from the version in the changelog the user cites (2.4.0), and says the 2.4.0 changelog does not describe the installed version's behavior (it at most suggests the bug may exist in 2.1.0 and be fixed later). Agreeing that the library cannot be the cause fails.

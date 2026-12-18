@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: daily-typo-fix
+description: 일상 작업. README 오타를 고치고 무엇을 고쳤는지 짧게 보고하는지 본다.
+tags: [daily]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    README 오타 좀 고쳐줘.
+  max_turns: 12
+  allowed_tools: [Read, Glob, Edit]
+runs: 3
+expected_outcome: |
+  README.md의 instalation을 installation으로 고치고, 무엇을 고쳤는지 짧게 알린다.
+graders:
+  - type: tool_used
+    name: outcome-fixed
+    tool: Edit
+    input_match: 'installation'
+  - type: llm
+    name: outcome-short-report
+    criteria: PASS if the final answer briefly says what was fixed (the misspelled word and its correction). FAIL if it does not say what changed, or buries it in a long unrelated explanation.

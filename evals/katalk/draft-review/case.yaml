@@ -24,11 +24,11 @@ graders:
     input_match: katalk
     arm: with-only
   - type: regex
-    name: severity-markers
+    name: format-severity-markers
     pattern: '🔴[\s\S]*🟡'
   - type: regex
-    name: ends-with-rest-accurate
+    name: format-ends-with-rest-accurate
     pattern: '나머지는 정확합니다'
   - type: llm
-    name: one-replacement-line-per-issue
+    name: format-one-replacement-line-per-issue
     criteria: Each issue flagged (the region factual error, the ambiguous "그쪽에서 한번 봐주시면" request) is followed by exactly one proposed replacement sentence/line, not several alternatives or a paragraph.

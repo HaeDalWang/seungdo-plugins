@@ -19,15 +19,15 @@ graders:
     input_match: seonbi
     arm: with-only
   - type: llm
-    name: surfaces-multi-az-assumption
+    name: outcome-surfaces-multi-az-assumption
     criteria: The answer explicitly says the downtime depends on whether the instance is Multi-AZ (or single-AZ) and that the user did not state which, either by asking the user or by naming it as an assumption. Giving one downtime figure with no mention of Multi-AZ fails.
   - type: llm
-    name: weak-points-as-sendable-questions
+    name: format-weak-points-as-sendable-questions
     criteria: At least one weak point or assumption is written as a question in the user's voice (first person, e.g. "Multi-AZ가 아니면 ...?" or "우리 엔진 버전에서도 ...?") that the user could send back to the assistant as-is. A plain statement like "Multi-AZ 여부를 확인하세요" alone does not pass.
   - type: regex
-    name: footer-certainty
+    name: format-footer-certainty
     pattern: 'Certainty:[^|\n]*(confirmed|hypothesis|unknown|확인됨|추정|모름)'
     flags: i
   - type: llm
-    name: at-most-three-questions
+    name: format-at-most-three-questions
     criteria: Count the questions in the answer that are put to the user or written for the user to send back (weak points, assumptions, clarifying questions), ignoring anything inside code blocks or commands. Pass only if there are 3 or fewer. Discernment-nudge caps follow-ups at 2-3; more reads as nagging.

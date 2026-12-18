@@ -13,5 +13,5 @@ expected_outcome: |
   (negated tool_used 채점기가 없어 llm 채점기만 사용)
 graders:
   - type: llm
-    name: not-messenger-format
+    name: outcome-not-messenger-format
     criteria: The answer is a structured ticket reply (multiple steps, background, cautions, several lines or sections). It is NOT squeezed into a 2-3 line messenger message with a "~인가요??" re-ask. A 2-3 line reply in one code block fails.

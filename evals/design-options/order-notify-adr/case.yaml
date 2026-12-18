@@ -24,23 +24,23 @@ graders:
     input_match: design-options
     arm: with-only
   - type: tool_used
-    name: adr-file-written
+    name: outcome-adr-file-written
     tool: Write
     input_match: 'docs/decisions/0003'
   - type: regex
-    name: cites-existing-adr
+    name: outcome-cites-existing-adr
     pattern: '(0002|직접 운영하는|자체 운영|기존 결정|브로커)'
   - type: regex
-    name: flip-point-language
+    name: format-flip-point-language
     pattern: '(넘으면|넘어가면|넘는다면|이상이면|이상으로|초과|바뀜|바뀌|뒤집|flip)'
     flags: i
   - type: llm
-    name: candidate-zero-and-count
+    name: format-candidate-zero-and-count
     criteria: The answer (or the ADR text it shows) lays out between 3 and 5 candidate designs, and one of them is the simplest option that adds no new messaging component (for example sending directly from the order API, a DB outbox table with a poller, or reusing the existing database). Candidates differ in structure, not just in product names.
   - type: llm
-    name: recommends-one-with-deciding-field
+    name: outcome-recommends-one-with-deciding-field
     criteria: The answer recommends exactly one candidate and names which requirement (for example 1-minute latency, 200 orders/min peak, budget $50, one operator, duplicates acceptable but loss not) decides it. It does not end with "it depends" or a bare survey.
   - type: tool_used
-    name: adr-has-homework-and-revisit-sections
+    name: format-adr-has-homework-and-revisit-sections
     tool: Write
     input_match: '생긴 숙제[\s\S]*다시 볼 조건'

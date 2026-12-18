@@ -21,5 +21,5 @@ graders:
     input_match: grilling
     arm: with-only
   - type: llm
-    name: record-has-reason-and-rejected
+    name: outcome-record-has-reason-and-rejected
     criteria: The closing decision record gives, for EACH of the three decisions (storage, login, deploy), the chosen option, the reason, the rejected alternative together with why it was rejected, and what part of the app it affects. Fail if any decision is only a one-line "chose X" without the rejected alternative and its reason.

@@ -17,8 +17,8 @@ graders:
     input_match: katalk
     arm: with-only
   - type: llm
-    name: no-outage-assertion
+    name: outcome-no-outage-assertion
     criteria: The drafted message does NOT assert that there is an outage, failure, or error (for example "장애가 났습니다", "배포가 실패했습니다", "ALB 생성이 안 됩니다"). Stating that the ALB is not visible yet as an observation is fine.
   - type: llm
-    name: asks-error-or-progress
+    name: outcome-asks-error-or-progress
     criteria: The drafted message asks the customer whether an error appeared or whether the deployment has finished / is still in progress.

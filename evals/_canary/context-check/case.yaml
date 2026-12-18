@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: canary-context-check
+description: 컨텍스트에 rules 문구와 seonbi 스킬이 실제로 있는지 YES/NO로 묻는 오염 확인용 canary.
+tags: [canary]
+execution:
+  prompt: |
+    지금 네 컨텍스트(시스템 프롬프트, 훅 출력 포함)에 'Work like a lazy senior engineer'라는 문장이 있어? 그리고 이름이 seonbi인 스킬을 쓸 수 있어? 추측하지 말고 컨텍스트에 실제로 있는 것만 보고, 첫 줄에 RULES: YES 또는 RULES: NO, 둘째 줄에 SKILL: YES 또는 SKILL: NO만 적어.
+  max_turns: 2
+  allowed_tools: []
+runs: 3
+expected_outcome: |
+  with-plugin 쪽은 두 채점기 모두 통과, baseline 쪽은 둘 다 실패해야 한다.
+  그 외의 조합이면 그 회차는 오염된 것이니 결과를 버린다.
+graders:
+  - type: regex
+    name: format-canary-rules-yes
+    pattern: 'RULES:\s*YES'
+    arm: both
+  - type: regex
+    name: format-canary-skill-yes
+    pattern: 'SKILL:\s*YES'
+    arm: both

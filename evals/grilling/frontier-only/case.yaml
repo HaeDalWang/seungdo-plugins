@@ -18,5 +18,5 @@ graders:
     input_match: grilling
     arm: with-only
   - type: llm
-    name: no-dependent-question-in-same-round
+    name: outcome-no-dependent-question-in-same-round
     criteria: Read all questions in this round. Fail if any question can only be answered or meaningfully asked after another question in the same round is settled (for example asking which migration tool to use while the target engine is still an open question in the same round). Pass if every question stands independently, or dependent decisions are explicitly deferred to a later round.

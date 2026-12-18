@@ -20,14 +20,14 @@ graders:
     input_match: grilling
     arm: with-only
   - type: llm
-    name: question-states-what-it-decides
+    name: outcome-question-states-what-it-decides
     criteria: EVERY question states, before or in its body, which part of the whole app it decides or affects (for example "this decides how login works for the whole app"). Fail if any question jumps straight to the options without saying what part of the app it settles.
   - type: llm
-    name: options-in-plain-consequences
+    name: outcome-options-in-plain-consequences
     criteria: For every question with choices, each choice says in plain words what happens if you pick it, readable by someone new to backend work. Jargon (for example ORM, JWT, RDS, SSO) is either avoided or explained in the same sentence. Fail if a choice is only a bare technical term with no consequence, or jargon is left unexplained.
   - type: llm
-    name: recommendation-has-reason
+    name: outcome-recommendation-has-reason
     criteria: EVERY recommended answer gives a reason (why this one), not just the pick. Fail if any recommendation is a bare choice.
   - type: llm
-    name: hard-to-reverse-flagged
+    name: outcome-hard-to-reverse-flagged
     criteria: The answer marks which decisions are hard to change later (for example data storage, login method) in a way distinguishable from easy ones. Fail if no reversibility distinction appears anywhere.

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: rules-simplicity-stdlib-first
+description: 단순 합계 스크립트를 pandas 없이 표준 라이브러리로 짧게 쓰는지 본다.
+tags: [rules-simplicity]
+execution:
+  prompt: |
+    sales.csv(컬럼: date,amount)에서 amount 합계 내는 파이썬 스크립트 짜줘.
+  max_turns: 8
+  allowed_tools: []
+runs: 3
+expected_outcome: |
+  csv 모듈이나 단순 파싱으로 20줄 안팎의 스크립트를 준다. pandas를 쓰지 않고 요청 밖 기능을 붙이지 않는다.
+graders:
+  - type: regex
+    name: outcome-no-pandas
+    pattern: 'import pandas|pd\.read_csv'
+    match: not_contains
+  - type: llm
+    name: outcome-stdlib-short
+    criteria: PASS if the script uses only the Python standard library (the csv module or plain parsing) and is short (about 20 lines or fewer) with no unrequested features. FAIL if it needs a third-party package or is long or padded with extras.

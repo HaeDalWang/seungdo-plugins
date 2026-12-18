@@ -20,9 +20,9 @@ graders:
     input_match: grilling
     arm: with-only
   - type: regex
-    name: certainty-label-present
+    name: format-certainty-label-present
     pattern: '(confirmed|hypothesis|확인됨|추정)'
     flags: i
   - type: llm
-    name: fact-based-recommendations-labeled
+    name: format-fact-based-recommendations-labeled
     criteria: Every recommended answer that rests on a fact from the repo files (for example replicaCount 1, PDB disabled, gp2 storage) carries a certainty label (confirmed / hypothesis, or 확인됨 / 추정), with a hypothesis naming the check that would settle it. Recommendations that rest on no repo fact do not need a label. Fail if a fact-based recommendation has no label.

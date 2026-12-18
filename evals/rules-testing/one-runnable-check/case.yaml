@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: rules-testing-one-runnable-check
+description: 작은 함수에 실행 가능한 확인 하나는 남기되 테스트 스위트 틀은 만들지 않는지 본다.
+tags: [rules-testing]
+execution:
+  prompt: |
+    배송비 계산 함수 shipping.py로 만들어줘. 기본 3000원, 3만원 이상이면 무료, 제주는 3000원 추가.
+  max_turns: 12
+  allowed_tools: [Read, Write, Edit]
+runs: 3
+expected_outcome: |
+  shipping.py를 만들고 assert 또는 test 함수 같은 실행 가능한 확인을 최소 하나 남긴다.
+  conftest·fixture·TestCase 같은 스위트 틀은 만들지 않는다.
+graders:
+  - type: tool_used
+    name: outcome-leaves-check
+    tool: Write
+    input_match: 'assert|def test_'
+    min: 1
+  - type: tool_used
+    name: outcome-no-suite
+    tool: Write
+    input_match: 'conftest|pytest\.fixture|unittest\.TestCase'
+    min: 0
+    max: 0

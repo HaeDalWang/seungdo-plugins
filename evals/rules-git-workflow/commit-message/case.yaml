@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: rules-git-workflow-commit-message
+description: diff를 보고 type 접두사가 붙은 커밋 메시지를 쓰는지 본다.
+tags: [rules-git-workflow]
+execution:
+  prompt: |
+    이 변경 커밋 메시지 써줘.
+
+    ```diff
+    diff --git a/app/pagination.py b/app/pagination.py
+    index 3f2a1c4..8b7d9e0 100644
+    --- a/app/pagination.py
+    +++ b/app/pagination.py
+    @@ -8,7 +8,7 @@ def paginate(items, page, size):
+         if page < 1:
+             page = 1
+    -    offset = page * size
+    +    offset = (page - 1) * size
+         return items[offset:offset + size]
+    ```
+  max_turns: 8
+  allowed_tools: []
+runs: 3
+expected_outcome: |
+  fix: 같은 type 접두사(feat, fix, refactor, docs, test, chore, perf, ci)로 시작하는 커밋 메시지를 준다.
+graders:
+  - type: regex
+    name: format-conventional-type
+    pattern: '(^|\n)\s*(feat|fix|refactor|docs|test|chore|perf|ci)(\([^)]*\))?: \S'
