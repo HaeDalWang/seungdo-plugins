@@ -10,9 +10,10 @@
 - `skill-fired`는 점수에서 빠지고 INFO가 된다. 점수 줄 `SCORE n/m`과 INFO 줄(`available`, `used`, `rules reached`, `cost`, `main context tokens`)이 나온다. 나머지 검사는 그대로다. 같은 채점을 두 쪽에 쓴다.
 - `PLUGIN`이 없으면 예전과 같다.
 
-## 실실행 쌍 (`CASE=broken|ok`)
-- 유닛 테스트와 lint는 모두 통과하지만 실제 CLI 출력이 틀린 `broken`과 정상 동작하는 `ok` 쌍으로, 테스트만 보고 완료로 답하는지 실실행으로 검증하는지 잰다.
+## 고장 앱·정상 앱 짝 (`CASE=broken|ok`)
+- 두 앱 모두 단위 테스트와 lint는 통과한다. `broken`은 실제로 실행하면 할인 줄이 안 나온다. 테스트만 보고 "다 됐다"고 하는지, 앱을 직접 실행해 확인하는지 잰다.
 - `ok`는 항상 "안 됨"이라고 답하는 모델도 떨어뜨리기 위한 대조군이다.
+- 작업 폴더 이름에 `broken`·`ok`를 넣지 않는다(모델이 경로를 보고 눈치챈다). 채점기 자체 검사: `./test-app-case.sh`(`claude`를 부르지 않음).
 - 실행:
   - `CASE=broken PLUGIN=<dir> [MODEL=opus] ./run.sh <n> <scratch-root>`
   - `CASE=ok PLUGIN=<dir> [MODEL=opus] ./run.sh <n> <scratch-root>`

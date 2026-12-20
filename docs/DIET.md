@@ -72,7 +72,7 @@
 | 대상 | 케이스 | 재는 도구 | 사용자 설정 격리 |
 | --- | --- | --- | --- |
 | seonbi 4 · seonbi-rca 5 · grilling 5 · katalk 4 · github-ops 3 · design-options 1 | 22 | `plugin eval` | 됨(확인됨) |
-| verification-loop | 케이스 1(`evals/verification-loop/headless`) | `claude -p` | `PLUGIN=`을 주면 됨 |
+| verification-loop | 케이스 3(`evals/verification-loop/headless`: 테스트 실패 1, 고장 앱·정상 앱 짝 2는 2026-12-20 추가) | `claude -p` | `PLUGIN=`을 주면 됨 |
 | 에이전트 3개 | `evals/agents/*` | `claude -p` | `PLUGIN=`을 주면 됨 |
 | rules 8개 | 0 | 없음 | — |
 | canary·일상 케이스 | 0 | — | — |
@@ -126,6 +126,11 @@ PLUGIN=$T/minus-leak-scan   evals/agents/run.sh leak-scan 1 $T/w-leak-minus
 # verification-loop: Full−X는 skills/verification-loop를 지운 복사본
 PLUGIN=$T/full                evals/verification-loop/headless/run.sh 1 $T/w-vl-full
 PLUGIN=$T/minus-verification-loop evals/verification-loop/headless/run.sh 1 $T/w-vl-minus
+# 테스트는 통과하지만 실행하면 고장인 앱(broken)과 정상 앱(ok). 폴더 이름에 broken·ok를 넣지 않는다.
+CASE=broken PLUGIN=$T/full                    evals/verification-loop/headless/run.sh 1 $T/w-vl-a
+CASE=broken PLUGIN=$T/minus-verification-loop evals/verification-loop/headless/run.sh 1 $T/w-vl-b
+CASE=ok     PLUGIN=$T/full                    evals/verification-loop/headless/run.sh 1 $T/w-vl-c
+CASE=ok     PLUGIN=$T/minus-verification-loop evals/verification-loop/headless/run.sh 1 $T/w-vl-d
 ```
 
 - 에이전트 채점은 결과만 본다: 원인·버그·발견을 위치와 함께 찾았나, 고칠 방법이나 틀린 결과를 구체적으로 적었나, 미끼(정상 파일, 무해한 이름 변경)를 문제로 적지 않았나, 비밀 값을 찍지 않았나, 변경 도구를 안 썼나(코디네이터와 서브에이전트 기록 둘 다), 픽스처가 그대로인가. 에이전트 자체 계약(F1 태그·제목 4개·글자 수)은 보지 않는다. 파일은 `evals/agents/<에이전트>/check-diet.sh`와 `prompt-diet.txt`다.

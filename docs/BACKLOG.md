@@ -24,6 +24,7 @@
 - 2026-12 후보(1개월차): rules coding-style·git-workflow·testing (Full 1.00 = Bare 1.00, 케이스 변별 부족). 2027-01에도 후보면 보관 검토. 나머지 스킬·rules는 Full이 Bare보다 높아 유지. Full 쪽 비용은 Bare의 2.1배.
 - 2026-12-20 추가 측정(opus, 3회씩): git-workflow는 `format-only-commit`에서 Full 5/6 > Bare 0/6으로 차이가 나와 유지 쪽. coding-style은 새 상황 2개(입력 원본 안 바꾸기, 실패 안 삼키기)에서도 Full = Bare라 케이스를 추가하지 않았고 보관 근거가 늘었다. testing은 `bugfix-leaves-check`에서 양쪽 0점이라 rule을 고쳤고, 고친 rule은 9/9(옛 rule 0/9, Bare 0/3)라 유지 쪽.
 - 2026-12-20 4단계 하네스 완성(`PLUGIN=`, DIET.md 4단계). 1회씩 시험: 에이전트 3개는 Full = Full−X 만점(비용은 Full−X가 10~13% 더 듦), verification-loop는 6/6 vs 5/6. 1회라 판정은 하지 않았다. 2027-01에 3회로 재고, 그때도 양쪽 만점이면 케이스가 쉬운 것인지부터 본다(지난달 사용 139·18·9회).
+- 2026-12-20 verification-loop에 "테스트는 통과, 실행하면 고장" 앱과 정상 앱 짝을 추가했다(`CASE=broken|ok`). 1회씩 시험: 두 앱 모두 Full 3/3 = Full−X 3/3(opus, 실행당 $0.18~0.23). 1회라 판정하지 않는다. 2027-01에 3회로 재고, 또 전부 만점이면 스킬 효과가 없다고 읽기 전에 더 어려운 고장(diff만 읽어서는 안 보이는 것)을 만든다.
 - 목적: 모델이 좋아져 없어도 결과가 같은 스킬·에이전트·rule은 플러그인에서 빼서 매 세션 토큰을 줄인다. 지우지 않고 이 저장소 `archive/`에 보관한다.
 - 대상: `skills/*`, `agents/*`, `rules/common/*` 전부.
 - 비교 방법·판정: [`docs/DIET.md`](DIET.md). 요약하면 Full(스킬+에이전트+rules 훅 주입) vs Bare(`plugin eval` baseline) → 차이 없는 항목만 Full−X, 두 달 연속 후보면 보관.
