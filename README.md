@@ -87,7 +87,7 @@ cp -R seungdo-plugins/rules/common ~/.claude/rules/
 | [`security.md`](rules/common/security.md) | 커밋 전 보안 체크리스트, 비밀값 관리, 사고 대응 순서 |
 | [`testing.md`](rules/common/testing.md) | 복잡한 로직과 모든 버그 수정엔 실행 가능한 확인 하나. 테스트가 실패하면 코드를 고침 |
 
-`simplicity.md`는 [ponytail](https://github.com/DietrichGebert/ponytail)(MIT) 4.10.0의 핵심 규칙을 가져와 다듬은 것입니다. 출처는 [`rules/NOTICE.md`](rules/NOTICE.md).
+`simplicity.md`는 [ponytail](https://github.com/DietrichGebert/ponytail)(MIT) 4.10.0의 핵심 규칙을 가져와 다듬은 것입니다. `coding-style`·`development-workflow`·`git-workflow`·`security`·`testing`은 [ECC](https://github.com/affaan-m/ECC)(MIT)에서 가져와 고친 것입니다. 출처는 [`rules/NOTICE.md`](rules/NOTICE.md).
 
 ### 다른 플러그인과 겹치는 것
 
@@ -272,3 +272,4 @@ Category 2·3(회사 도구 이름, 본인 이메일 등)은 사람마다 달라
 - `skills/verification-loop/`, `skills/github-ops/` — [ECC](https://github.com/affaan-m/ECC). 고지: 각 폴더의 `NOTICE.md`
 - `skills/grilling/` — [mattpocock/skills](https://github.com/mattpocock/skills). 고지: [`NOTICE.md`](skills/grilling/NOTICE.md)
 - `rules/common/simplicity.md` — [ponytail](https://github.com/DietrichGebert/ponytail). 고지: [`rules/NOTICE.md`](rules/NOTICE.md)
+- `rules/common/`의 `coding-style`·`development-workflow`·`git-workflow`·`security`·`testing` — [ECC](https://github.com/affaan-m/ECC). 고지: [`rules/NOTICE.md`](rules/NOTICE.md)
