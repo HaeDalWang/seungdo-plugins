@@ -10,11 +10,10 @@
 - 확인됨: `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 그래서 Full은 `--setting-sources project,local --plugin-dir <Full 복사본>`(훅으로 rules 주입)으로 만든다.
 - 남은 일: `evals/agents/run.sh`는 서브에이전트 원문을 채점해(`subagent_ran`) 에이전트를 뺀 Full−X가 구조상 0점이다. Full−X에서는 코디네이터 최종 답을 같은 기준으로 채점하도록 `check.sh` 입력을 바꾼다. verification-loop `headless`도 같은 방식으로 Full 실행 옵션을 맞춘다.
 
-### testing rule: 버그를 고칠 때 회귀 확인이 안 남는다
+### 일상 케이스 `git-amend`가 Full에서 흔들린다
 
-- 등록: 2026-12-20(rules 케이스 강화 중 발견). 2027-01 회차 전에.
-- `evals/rules-testing/bugfix-leaves-check`: 해당 모듈의 테스트 파일이 없으면 Full 0/3, Bare 0/3(opus). rule이 들어가 있어도 구현만 고치고 끝낸다. 테스트 파일이 이미 있으면 양쪽 다 3/3이라 rule 차이가 없다.
-- 추정: `testing.md`는 분기·반복·파서 같은 로직에만 확인을 요구하고 "Trivial one-liners need none"이라 한 줄짜리 버그 수정이 빠진다. "버그 수정은 고치기 전이면 실패하는 확인 하나를 남긴다"를 넣고 같은 케이스로 다시 잰다.
+- 등록: 2026-12-20(testing rule 수정 중 발견, 그 수정과 무관: 옛 rule 2/6, 새 rule 1/3·4/6). 2027-01 회차 전에.
+- 2026-12-18에는 Full 3/3 = Bare 3/3이었다. Bare는 이번에 다시 재지 않아 Full만 떨어졌는지는 모름. 떨어진 답변 하나에는 틀린 되돌리기 설명(`reset --soft` 뒤 `git commit -C HEAD@{1}`)이 있었다. 나머지는 이유 미확인. Bare를 같이 재고, 되돌리기를 덧붙이게 하는 rule 탓인지 채점기 탓인지 가린다.
 
 ### grilling 기존 약한 채점기 2개
 
@@ -27,7 +26,7 @@
 
 - 등록: 2026-12-16(사용자). 마지막 실행: 2026-12-18(1단계~3단계, 6단계. 4단계 보류, 5단계 Full−X 생략). 그다음: 2027-01.
 - 2026-12 후보(1개월차): rules coding-style·git-workflow·testing (Full 1.00 = Bare 1.00, 케이스 변별 부족). 2027-01에도 후보면 보관 검토. 나머지 스킬·rules는 Full이 Bare보다 높아 유지. Full 쪽 비용은 Bare의 2.1배.
-- 2026-12-20 추가 측정(opus, 3회씩): git-workflow는 `format-only-commit`에서 Full 5/6 > Bare 0/6으로 차이가 나와 유지 쪽. coding-style은 새 상황 2개(입력 원본 안 바꾸기, 실패 안 삼키기)에서도 Full = Bare라 케이스를 추가하지 않았고 보관 근거가 늘었다. testing은 위 할 일 참고.
+- 2026-12-20 추가 측정(opus, 3회씩): git-workflow는 `format-only-commit`에서 Full 5/6 > Bare 0/6으로 차이가 나와 유지 쪽. coding-style은 새 상황 2개(입력 원본 안 바꾸기, 실패 안 삼키기)에서도 Full = Bare라 케이스를 추가하지 않았고 보관 근거가 늘었다. testing은 `bugfix-leaves-check`에서 양쪽 0점이라 rule을 고쳤고, 고친 rule은 9/9(옛 rule 0/9, Bare 0/3)라 유지 쪽.
 - 목적: 모델이 좋아져 없어도 결과가 같은 스킬·에이전트·rule은 플러그인에서 빼서 매 세션 토큰을 줄인다. 지우지 않고 이 저장소 `archive/`에 보관한다.
 - 대상: `skills/*`, `agents/*`, `rules/common/*` 전부.
 - 비교 방법·판정: [`docs/DIET.md`](DIET.md). 요약하면 Full(스킬+에이전트+rules 훅 주입) vs Bare(`plugin eval` baseline) → 차이 없는 항목만 Full−X, 두 달 연속 후보면 보관.

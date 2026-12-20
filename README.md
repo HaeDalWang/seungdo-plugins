@@ -85,7 +85,7 @@ cp -R seungdo-plugins/rules/common ~/.claude/rules/
 | [`development-workflow.md`](rules/common/development-workflow.md) | 찾기 → 계획 → 테스트(맞을 때만) → 검증. 3파일 넘는 변경은 `intent.md`(무엇을·왜·성공 기준)부터 |
 | [`git-workflow.md`](rules/common/git-workflow.md) | 커밋 메시지 형식, PR은 전체 커밋 기록 기준 |
 | [`security.md`](rules/common/security.md) | 커밋 전 보안 체크리스트, 비밀값 관리, 사고 대응 순서 |
-| [`testing.md`](rules/common/testing.md) | 복잡한 로직엔 실행 가능한 확인 하나. 테스트가 실패하면 코드를 고침 |
+| [`testing.md`](rules/common/testing.md) | 복잡한 로직과 모든 버그 수정엔 실행 가능한 확인 하나. 테스트가 실패하면 코드를 고침 |
 
 `simplicity.md`는 [ponytail](https://github.com/DietrichGebert/ponytail)(MIT) 4.10.0의 핵심 규칙을 가져와 다듬은 것입니다. 출처는 [`rules/NOTICE.md`](rules/NOTICE.md).
 
