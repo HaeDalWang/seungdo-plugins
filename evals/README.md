@@ -41,3 +41,4 @@ claude plugin eval . --trust-plugin --scaffold --tag <스킬> --ablation none --
 - 파일을 쓰는 케이스(`design-options`)는 `--allow-tools Write Edit`를 줘야 잴 수 있다.
 - 케이스의 `allowed_tools: [WebSearch]`만으로는 검색이 막힌다. `seonbi-rca/prior-art-exact-search`는 `--allow-tools WebSearch`를 줘야 잴 수 있다.
 - "~하지 않는다"만 적은 LLM 채점기는 정상 답도 떨어뜨렸다(katalk 전체 재작성 판정, 기준을 고친 뒤에도 0/3). 다른 채점기가 같은 행동을 보면 지운다.
+- "틀린 말이 하나도 없으면 PASS"처럼 넓은 LLM 기준은 같은 답에도 판정이 뒤집힌다(daily git-amend: Full 실패 8건 중 6건이 명령은 모두 맞는 답, 진짜 오류 1건은 통과). 무엇이 틀리면 FAIL인지 좁히고, 직접 실행해 확인한 사실을 기준에 적는다.

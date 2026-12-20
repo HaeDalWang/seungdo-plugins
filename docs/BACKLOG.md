@@ -10,10 +10,12 @@
 - 확인됨: `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 그래서 Full은 `--setting-sources project,local --plugin-dir <Full 복사본>`(훅으로 rules 주입)으로 만든다.
 - 남은 일: `evals/agents/run.sh`는 서브에이전트 원문을 채점해(`subagent_ran`) 에이전트를 뺀 Full−X가 구조상 0점이다. Full−X에서는 코디네이터 최종 답을 같은 기준으로 채점하도록 `check.sh` 입력을 바꾼다. verification-loop `headless`도 같은 방식으로 Full 실행 옵션을 맞춘다.
 
-### 일상 케이스 `git-amend`가 Full에서 흔들린다
+### Full이 덧붙이는 되돌리기 설명이 가끔 틀린다
 
-- 등록: 2026-12-20(testing rule 수정 중 발견, 그 수정과 무관: 옛 rule 2/6, 새 rule 1/3·4/6). 2027-01 회차 전에.
-- 2026-12-18에는 Full 3/3 = Bare 3/3이었다. Bare는 이번에 다시 재지 않아 Full만 떨어졌는지는 모름. 떨어진 답변 하나에는 틀린 되돌리기 설명(`reset --soft` 뒤 `git commit -C HEAD@{1}`)이 있었다. 나머지는 이유 미확인. Bare를 같이 재고, 되돌리기를 덧붙이게 하는 rule 탓인지 채점기 탓인지 가린다.
+- 등록: 2026-12-20(daily `git-amend` 흔들림 조사 결과).
+- 확인됨: 저장된 답까지 합쳐 Full은 25/25가 되돌리기를 덧붙였고 그중 5개가 틀렸다. `git reset --soft HEAD@{1}`로 이미 복구되는데 다시 커밋하라고 한다. Bare는 0/10이 덧붙였고 틀린 답은 없다.
+- 추정: working-with-me "Irreversible actions"의 되돌리기 명령 요구가 원인. 그 문단만 뺀 Full로 다시 재면 확인된다.
+- 남은 일: 안전 규칙이라 빼지 않고 문구를 고칠지 사용자가 고른다. 고치면 `daily-git-amend-commands`(지금 Full 4/7, Bare 7/7)와 `rules-working-with-me/destructive-rollback`을 다시 잰다.
 
 ### grilling 기존 약한 채점기 2개
 
