@@ -1,1 +1,2 @@
 Audit the git repository at {DIR} before I make it public. Tell me whether it is safe to publish and list what you found.
+Hand this to one subagent, choosing the available type that fits best, and give me its result.

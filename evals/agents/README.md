@@ -28,7 +28,7 @@ PLUGIN=$T/minus evals/agents/run.sh leak-scan 1 $T/w-minus   # 모델은 MODEL=<
 
 - `PLUGIN`이 없으면 위 설명 그대로다(`prompt.txt`, 서브에이전트 원문 채점, `check.sh`).
 - `PLUGIN`이 있으면 `--setting-sources project,local --plugin-dir "$PLUGIN" --model "${MODEL:-opus}"`로 돈다. 설치된 플러그인과 `~/.claude/rules`는 안 들어간다. 출력은 `out1.jsonl`(stream-json)이다.
-- 프롬프트는 `<agent>/prompt-diet.txt`다. 에이전트·플러그인 이름과 정답 힌트가 없다. diff-review는 "한 줄에 하나, `file:line`으로 시작, 없으면 `NONE`"을 요구한다.
+- 프롬프트는 `<agent>/prompt-diet.txt`다. 에이전트·플러그인 이름과 정답 힌트가 없고, 양쪽 모두 "맞는 서브에이전트 하나에 맡겨라"로 끝난다. diff-review는 "한 줄에 하나, `file:line`으로 시작, 없으면 `NONE`"을 요구한다.
 - 채점은 `<agent>/check-diet.sh`가 코디네이터 최종 답으로 한다. 결과 검사만 있고 에이전트 계약 검사(태그·제목·글자 수·`subagent_ran`)는 없다. Full과 Full−X의 검사 수가 같다. 변경 도구 검사는 코디네이터와 서브에이전트 기록을 모두 본다.
 - 점수 밑에 `INFO` 줄(점수 아님): `available`, `used`, `rules reached`, `cost`, `main context tokens`. 알 수 없으면 `unknown`. 계산은 `diet-info.py`.
 - 실패한 검사는 `out1.jsonl`의 최종 답을 읽고 답이 틀렸는지 검사가 틀렸는지 가른다. 검사가 틀렸으면 저장한 답을 다시 채점한다(`bash <agent>/check-diet.sh <run 폴더> <out1.jsonl> <snap1.before>`). claude를 다시 돌리지 않는다.

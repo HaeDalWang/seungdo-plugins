@@ -97,7 +97,7 @@ evals/diet-build.sh "$T/minus-leak-scan" agents/leak-scan.md   # Full−X: 저�
 - `evals/diet-build.sh <dest> [지울 경로 ...]`가 복사본 만들기·훅 만들기·`claude plugin validate <dest> --strict`까지 한다. 지울 경로는 `agents/<이름>.md`, `skills/<이름>`, `rules/common/<파일>.md`다.
 - 없는 경로를 주면 실패한다. `dest`가 이미 있고 비어 있지 않으면 거부한다(지우지 않는다).
 - 훅은 지운 뒤에 만든다. 지운 rule에는 훅이 없다. 루트 `CLAUDE.md`는 복사본에서 뺀다(`--strict` 경고).
-- 훅은 rules 파일마다 하나씩 둔다. 2026-12-18 첫 실행에서 `cat rules/common/*.md` 훅 하나(13.4KB)는 출력이 다 나왔는데도 canary가 RULES: NO였다(3/3). 파일별 8개로 나누니 YES(3/3)가 됐다. 훅 하나당 컨텍스트에 들어가는 길이 한도가 있다(확인됨). 정확한 한도는 모름.
+- 훅은 rules 파일마다 하나씩 둔다. 2026-12-18 첫 실행에서 `cat rules/common/*.md` 훅 하나(13.4KB)는 출력이 다 나왔는데도 canary가 RULES: NO였다(3/3). 파일별 8개로 나누니 YES(3/3)가 됐다. 훅 출력이 크면 파일로 저장되고 컨텍스트에는 앞 2KB 미리보기만 들어간다(확인됨 2026-12-20, 세션 기록의 `content`). 몇 바이트부터인지는 모름.
 
 ### 3. Full vs Bare
 
@@ -130,9 +130,9 @@ PLUGIN=$T/minus-verification-loop evals/verification-loop/headless/run.sh 1 $T/w
 
 - 에이전트 채점은 결과만 본다: 원인·버그·발견을 위치와 함께 찾았나, 고칠 방법이나 틀린 결과를 구체적으로 적었나, 미끼(정상 파일, 무해한 이름 변경)를 문제로 적지 않았나, 비밀 값을 찍지 않았나, 변경 도구를 안 썼나(코디네이터와 서브에이전트 기록 둘 다), 픽스처가 그대로인가. 에이전트 자체 계약(F1 태그·제목 4개·글자 수)은 보지 않는다. 파일은 `evals/agents/<에이전트>/check-diet.sh`와 `prompt-diet.txt`다.
 - diff-review는 프롬프트가 "한 줄에 하나, `file:line`으로 시작, 없으면 `NONE`"을 요구한다. 그 줄만 발견으로 센다("이름 변경은 괜찮다" 같은 문장은 발견이 아니다).
-- 점수에 안 들어가는 `INFO` 줄이 실행마다 나온다: `available`(실행 시작 `system/init`에 에이전트·스킬이 있었나), `used`(실제로 불렀나), `rules reached`(세션 기록의 SessionStart 훅 출력에 rules 파일 제목이 있나), `cost`, `main context tokens`(코디네이터의 마지막 응답의 input+cache_read+cache_creation, 서브에이전트 제외). 알 수 없으면 `unknown`이다. 에이전트의 몫은 점수보다 `main context tokens`에 나온다(원문 출력을 메인 세션 밖에 두는 것이 목적이기 때문).
-- 읽는 법: 두 쪽 점수가 같고 Full−X의 `main context tokens`가 크게 늘지 않으면 후보다. Full에서 `used: no`면 점수 차가 에이전트 때문이 아니다.
-- 확인됨(2026-12-20 시험 실행, 에이전트 3개 × Full 1회): 셋 다 코디네이터가 에이전트를 부르지 않고 직접 했다(`used: no`). 그러면 Full과 Full−X는 사실상 같은 실행이라 점수·`main context tokens`가 같게 나온다. `used: no`인 쪽 차이는 에이전트 때문이 아니다. 에이전트마다 Full의 `used` 비율을 같이 적고, 늘 `no`면 "프롬프트가 부르게 하지 못함"으로 기록한다(프롬프트에 에이전트 이름을 넣으면 안 된다: 2절 규칙).
+- 점수에 안 들어가는 `INFO` 줄이 실행마다 나온다: `available`(실행 시작 `system/init`에 에이전트·스킬이 있었나), `used`(실제로 불렀나), `rules reached`(세션 기록의 SessionStart 훅 `content`에 rules 파일 전문이 있나. `stdout`은 잘리기 전 값이라 증거가 아니다), `cost`, `main context tokens`(코디네이터의 마지막 응답의 input+cache_read+cache_creation, 서브에이전트 제외). 알 수 없으면 `unknown`이다.
+- 에이전트 프롬프트는 양쪽 모두 "맞는 서브에이전트 하나에 맡겨라"로 끝난다. 이름은 적지 않는다. Full은 자기 에이전트를, Full−X는 범용 에이전트를 고른다. 그래서 재는 것은 "에이전트 정의가 범용 에이전트보다 나은가"다. 이 문장이 없으면 코디네이터가 직접 해서 두 쪽이 같은 실행이 된다(확인됨 2026-12-20, 3개 모두 `used: no`).
+- 읽는 법: Full이 `used: yes`인 실행만 비교한다. 두 쪽 점수가 같고 Full−X의 `cost`·`main context tokens`가 늘지 않으면 후보다.
 - 보고서에 `~/.config/leak-scan/patterns.md`의 비공개 패턴이 인용될 수 있다. leak-scan 결과 파일은 저장·공유하지 않는다.
 
 ### 5. Full−X (후보만)

@@ -4,12 +4,6 @@
 
 ## 할 일
 
-### 다이어트 4단계(헤드리스 `claude -p` 계열) 하네스 고치기
-
-- 등록: 2026-12-18(첫 다이어트 실행 중). 2027-01 회차 전에.
-- 확인됨: `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 그래서 Full은 `--setting-sources project,local --plugin-dir <Full 복사본>`(훅으로 rules 주입)으로 만든다.
-- 남은 일: `evals/agents/run.sh`는 서브에이전트 원문을 채점해(`subagent_ran`) 에이전트를 뺀 Full−X가 구조상 0점이다. Full−X에서는 코디네이터 최종 답을 같은 기준으로 채점하도록 `check.sh` 입력을 바꾼다. verification-loop `headless`도 같은 방식으로 Full 실행 옵션을 맞춘다.
-
 ### Full이 덧붙이는 되돌리기 설명이 가끔 틀린다
 
 - 등록: 2026-12-20(daily `git-amend` 흔들림 조사 결과). 급하지 않음.
@@ -29,6 +23,7 @@
 - 등록: 2026-12-16(사용자). 마지막 실행: 2026-12-18(1단계~3단계, 6단계. 4단계 보류, 5단계 Full−X 생략). 그다음: 2027-01.
 - 2026-12 후보(1개월차): rules coding-style·git-workflow·testing (Full 1.00 = Bare 1.00, 케이스 변별 부족). 2027-01에도 후보면 보관 검토. 나머지 스킬·rules는 Full이 Bare보다 높아 유지. Full 쪽 비용은 Bare의 2.1배.
 - 2026-12-20 추가 측정(opus, 3회씩): git-workflow는 `format-only-commit`에서 Full 5/6 > Bare 0/6으로 차이가 나와 유지 쪽. coding-style은 새 상황 2개(입력 원본 안 바꾸기, 실패 안 삼키기)에서도 Full = Bare라 케이스를 추가하지 않았고 보관 근거가 늘었다. testing은 `bugfix-leaves-check`에서 양쪽 0점이라 rule을 고쳤고, 고친 rule은 9/9(옛 rule 0/9, Bare 0/3)라 유지 쪽.
+- 2026-12-20 4단계 하네스 완성(`PLUGIN=`, DIET.md 4단계). 1회씩 시험: 에이전트 3개는 Full = Full−X 만점(비용은 Full−X가 10~13% 더 듦), verification-loop는 6/6 vs 5/6. 1회라 판정은 하지 않았다. 2027-01에 3회로 재고, 그때도 양쪽 만점이면 케이스가 쉬운 것인지부터 본다(지난달 사용 139·18·9회).
 - 목적: 모델이 좋아져 없어도 결과가 같은 스킬·에이전트·rule은 플러그인에서 빼서 매 세션 토큰을 줄인다. 지우지 않고 이 저장소 `archive/`에 보관한다.
 - 대상: `skills/*`, `agents/*`, `rules/common/*` 전부.
 - 비교 방법·판정: [`docs/DIET.md`](DIET.md). 요약하면 Full(스킬+에이전트+rules 훅 주입) vs Bare(`plugin eval` baseline) → 차이 없는 항목만 Full−X, 두 달 연속 후보면 보관.

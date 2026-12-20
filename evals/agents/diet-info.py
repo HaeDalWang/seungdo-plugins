@@ -61,26 +61,16 @@ def info(ev, kind, name, plugin):
     else:
         used = any(b['name'] == 'Skill' and name in str((b.get('input') or {}).get('skill')) for b in tus); extra = ''
     L.append('used: %s%s' % ('yes' if used else 'no', extra))
-    # rules: a heading line of each rules file must appear in a SessionStart hook output of the session transcript
-    heads = []
-    for f in sorted(glob.glob(os.path.join(plugin, 'rules', 'common', '*.md'))):
-        h = next((x.strip() for x in open(f) if x.startswith('# ')), None)
-        if h: heads.append(h)
+    # rules: the whole text of each rules file must be in a SessionStart hook's `content` (what the model got).
+    # `stdout` is not proof: a large output is saved to a file and only a 2KB preview reaches the context.
+    rules = [open(f).read().strip() for f in sorted(glob.glob(os.path.join(plugin, 'rules', 'common', '*.md')))]
     sid = session_id(ev)
     tr = glob.glob(os.path.expanduser('~/.claude/projects/*/%s.jsonl' % sid)) if sid else []
-    outs, src = None, ''
-    if tr:
-        outs, src = [], 'session transcript'
-        for o in events(tr[0]):
-            a = o.get('attachment') or {}
-            if a.get('type') == 'hook_success' and a.get('hookEvent') == 'SessionStart': outs.append(a.get('stdout') or a.get('content') or '')
-    if not outs:
-        outs = [o.get('stdout') or '' for o in ev if o.get('subtype') == 'hook_response' and o.get('hook_event') == 'SessionStart'] or None
-        src = 'hook events only'
-    if not heads or outs is None: L.append('rules reached: unknown')
+    if not rules or not tr: L.append('rules reached: unknown')
     else:
-        n = sum(1 for h in heads if any(h in s for s in outs))
-        L.append('rules reached: %s (%d/%d rules files, %s)' % ('yes' if n == len(heads) else 'no' if n == 0 else 'partial', n, len(heads), src))
+        outs = [str(a.get('content') or '') for a in (o.get('attachment') or {} for o in events(tr[0])) if a.get('hookEvent') == 'SessionStart']
+        n = sum(1 for r in rules if any(r in s for s in outs))
+        L.append('rules reached: %s (%d/%d rules files)' % ('yes' if n == len(rules) else 'no' if n == 0 else 'partial', n, len(rules)))
     res = next((o for o in reversed(ev) if o.get('type') == 'result'), None)
     L.append('cost: %s' % ('$%.3f' % res['total_cost_usd'] if res and res.get('total_cost_usd') is not None else 'unknown'))
     last = [o for o in ev if o.get('type') == 'assistant' and not o.get('parent_tool_use_id')]
