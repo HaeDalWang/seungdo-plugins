@@ -108,11 +108,12 @@ claude plugin validate "$F" --strict
 
 ```bash
 claude plugin eval "$F" --trust-plugin --scaffold --model opus --judge-model sonnet \
-  --allow-tools Write Edit WebSearch --runs 3 -j 3 --no-publish --max-cost-usd 45 \
+  --allow-tools Write Edit WebSearch 'Edit(~/.local/share/_ttl/**)' 'Write(~/.local/share/_ttl/**)' --runs 3 -j 3 --no-publish --max-cost-usd 45 \
   --keep-temp --json evals/results/diet-2026-12-full-vs-bare.json
 ```
 
 - `--allow-tools`는 양쪽에 똑같이 들어가므로 공정하다. Bash는 주지 않는다(`evals/README.md`: 0턴 실패).
+- `_ttl` 두 줄은 백업 쓰기 허용이다(`~`는 격리된 eval 홈). 빼면 백업이 항상 거부돼, 백업 실패 시 멈추는 rule을 지킨 Full이 `destructive-rollback`에서 떨어진다.
 - canary가 어긋나면 결과를 버리고 원인부터 본다.
 - 상한에 걸리면(exit 2) 부분 결과로 진행하고 실제 비용을 7절에 적는다.
 
