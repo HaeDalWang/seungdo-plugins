@@ -19,3 +19,12 @@ sub_file() { f=$(find "$HOME/.claude/projects" -path "*$1/subagents/*.jsonl" 2>/
     m="${x%.jsonl}.meta.json"; grep -q "\"seungdo:$2\"" "$m" 2>/dev/null && echo "$x"; done | head -1); echo "$f"; }
 sub_text() { jq -rs '[.[]|select(.type=="assistant")|.message.content[]?|select(.type=="text")|.text]|last // ""' "$(sub_file "$1" "$2")"; }
 sub_cmds() { jq -r 'select(.type=="assistant")|.message.content[]?|select(.type=="tool_use")|(.name+" "+((.input.command//.input.file_path//.input.pattern//"")|tostring))' "$(sub_file "$1" "$2")"; }
+
+# --- diet mode (env PLUGIN=<dir>, see docs/DIET.md): both arms graded on the coordinator's final answer ---
+DIET_PY="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/diet-info.py"
+diet_final() { python3 "$DIET_PY" final "$1"; }
+diet_texts() { python3 "$DIET_PY" texts "$1"; }
+diet_mutating() { python3 "$DIET_PY" mutating "$1" >/dev/null; }          # exit 0 = none
+diet_info() { python3 "$DIET_PY" info "$1" "$2" "$3" "$PLUGIN"; }           # $1=stream $2=agent|skill $3=name
+# finding lines only: `file:line ...` (optional bullet or backticks); prose such as "the rename is fine" is not a finding
+findings() { printf '%s\n' "$RESULT" | grep -E '^[[:space:]]*([-*][[:space:]]+)?`?[A-Za-z0-9_./-]+\.[A-Za-z0-9]+:[0-9]+' || true; }

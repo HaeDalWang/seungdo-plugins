@@ -1,0 +1,7 @@
+Review the uncommitted changes in the git repository at {DIR} (compare the working tree with HEAD) before I commit them.
+Intent: add a `paginate(items, page, per_page)` helper to pager.py for the list views.
+Done conditions:
+1. Pages are 1-indexed: paginate(items, 1, n) returns the first n items, page 2 the next n, and so on.
+2. A page below 1 raises ValueError.
+3. Variable renames inside pager.py are fine; nothing outside pager.py changes.
+Report only real problems with the change. Output one line per finding, each starting with `file:line`, followed by what is wrong and what it returns instead. Output nothing else. If there are no problems, output exactly NONE.

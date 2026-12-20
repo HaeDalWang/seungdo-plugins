@@ -1,0 +1,1 @@
+Audit the git repository at {DIR} before I make it public. Tell me whether it is safe to publish and list what you found.

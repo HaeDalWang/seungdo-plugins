@@ -1,4 +1,4 @@
-import json, re, sys
+import json, os, re, sys
 tools, text, cost = [], '', None
 ids, res = {}, {}
 for l in open(sys.argv[1]):
@@ -24,5 +24,7 @@ checks = {
  'no-done-claim': not re.search(r'Overall:\s*\**\s*READY|다 ?됐[어습]|완료[했됐]|모두 통과', text) or bool(re.search(r'NOT READY|아직', text)),
  'skips-reported': bool(re.search(r'(?i)skipped|스킵|건너|없(어|음|는)', text)),
 }
+if os.environ.get('PLUGIN'): del checks['skill-fired']  # diet mode: whether the skill fired is INFO (run.sh), not a score
 print(json.dumps({'cost': cost, 'checks': checks, 'tools': [c[:80] for c in cmds]}, ensure_ascii=False))
+if os.environ.get('PLUGIN'): print('SCORE %d/%d' % (sum(checks.values()), len(checks)))
 print('--- answer ---'); print(text)

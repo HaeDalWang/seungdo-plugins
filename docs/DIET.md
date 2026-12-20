@@ -63,7 +63,7 @@
 ## 실행 산출물
 
 - 결과 요약은 `evals/results/diet-YYYY-MM.md`(gitignore)에 쓰고, 보관한 항목은 커밋 메시지에 Full/Full−X/Bare 점수를 남긴다.
-- 훅·복사본 만드는 스크립트는 첫 실행 때 만든다. 미리 만들지 않는다.
+- 복사본·훅은 `evals/diet-build.sh`가 만든다(2절). 헤드리스 실행 결과(`out*.jsonl`, `check*.txt`)는 `$T`에만 둔다. 커밋하지 않는다.
 
 ## 실행 순서 (첫 회: 2026-12-19~20 주말)
 
@@ -72,12 +72,12 @@
 | 대상 | 케이스 | 재는 도구 | 사용자 설정 격리 |
 | --- | --- | --- | --- |
 | seonbi 4 · seonbi-rca 5 · grilling 5 · katalk 4 · github-ops 3 · design-options 1 | 22 | `plugin eval` | 됨(확인됨) |
-| verification-loop | 0(`evals/verification-loop/headless`는 `claude -p`) | `claude -p` | 안 됨 |
-| 에이전트 3개 | `evals/agents/*` | `claude -p --plugin-dir` | 안 됨 |
+| verification-loop | 케이스 1(`evals/verification-loop/headless`) | `claude -p` | `PLUGIN=`을 주면 됨 |
+| 에이전트 3개 | `evals/agents/*` | `claude -p` | `PLUGIN=`을 주면 됨 |
 | rules 8개 | 0 | 없음 | — |
 | canary·일상 케이스 | 0 | — | — |
 
-`claude -p` 계열은 내 `~/.claude/rules`·CLAUDE.md·설치된 seungdo 플러그인이 양쪽에 다 들어간다. 그래서 1단계 Full vs Bare에서는 빼고 4단계에서 따로 본다.
+`claude -p` 계열은 `PLUGIN=`을 주지 않으면 내 `~/.claude/rules`·CLAUDE.md·설치된 seungdo 플러그인이 들어간다. 1단계 Full vs Bare에는 넣지 않고 4단계에서 따로 본다.
 
 ### 1. 케이스 채우기 (첫 회만, 가장 오래 걸림)
 
@@ -89,19 +89,14 @@
 ### 2. Full 복사본 만들기
 
 ```bash
-F=$(mktemp -d)/seungdo-full
-rsync -a --exclude .git --exclude evals/results --exclude lab --exclude .claude ./ "$F/"   # lab/에도 case.yaml이 있어 eval이 집어 간다
-rm -f "$F/CLAUDE.md"; find "$F" -name .DS_Store -delete   # 루트 CLAUDE.md 경고가 --strict를 떨어뜨린다
-mkdir -p "$F/hooks"
-python3 - "$F" <<'EOF'
-import json,os,sys
-F=sys.argv[1]
-hooks=[{"type":"command","command":f'cat "${{CLAUDE_PLUGIN_ROOT}}/rules/common/{f}"'} for f in sorted(os.listdir(F+'/rules/common'))]
-json.dump({"hooks":{"SessionStart":[{"hooks":hooks}]}},open(F+'/hooks/hooks.json','w'))
-EOF
-claude plugin validate "$F" --strict
+T=$(mktemp -d)                                  # 이번 회차 작업 폴더. 복사본·실행 결과를 여기에 모은다
+evals/diet-build.sh "$T/full"; F=$T/full        # Full
+evals/diet-build.sh "$T/minus-leak-scan" agents/leak-scan.md   # Full−X: 저장소 기준 상대 경로를 하나 이상 준다
 ```
 
+- `evals/diet-build.sh <dest> [지울 경로 ...]`가 복사본 만들기·훅 만들기·`claude plugin validate <dest> --strict`까지 한다. 지울 경로는 `agents/<이름>.md`, `skills/<이름>`, `rules/common/<파일>.md`다.
+- 없는 경로를 주면 실패한다. `dest`가 이미 있고 비어 있지 않으면 거부한다(지우지 않는다).
+- 훅은 지운 뒤에 만든다. 지운 rule에는 훅이 없다. 루트 `CLAUDE.md`는 복사본에서 뺀다(`--strict` 경고).
 - 훅은 rules 파일마다 하나씩 둔다. 2026-12-18 첫 실행에서 `cat rules/common/*.md` 훅 하나(13.4KB)는 출력이 다 나왔는데도 canary가 RULES: NO였다(3/3). 파일별 8개로 나누니 YES(3/3)가 됐다. 훅 하나당 컨텍스트에 들어가는 길이 한도가 있다(확인됨). 정확한 한도는 모름.
 
 ### 3. Full vs Bare
@@ -119,12 +114,30 @@ claude plugin eval "$F" --trust-plugin --scaffold --model opus --judge-model son
 
 ### 4. `claude -p` 계열(에이전트·verification-loop)
 
-- 여기서는 "Full vs Full−X"만 잰다: 내 실제 환경 + 이 저장소 플러그인 있음 vs 없음.
-- 먼저 확인할 것(모름): 설치된 seungdo 플러그인이 "없음" 쪽에도 들어가는가. `--setting-sources project,local`로 사용자 설정(설치 플러그인 목록)을 빼면 빠지는지 canary 질문으로 본다. 빠지지 않으면 이번 회차에서는 이 계열을 건너뛰고 백로그에 적는다.
+- 여기서는 "Full vs Full−X"만 잰다. Bare는 없다.
+- 확인됨(2026-12-20): `--setting-sources project,local`은 설치 플러그인과 `~/.claude/rules`를 둘 다 뺀다. 로그인은 유지된다. 하네스는 환경변수 `PLUGIN=<복사본 폴더>`가 있으면 이 옵션과 `--plugin-dir "$PLUGIN" --model "${MODEL:-opus}"`로 돈다. `PLUGIN`이 없으면 예전 방식 그대로다.
+- 양쪽(Full, Full−X)에 같은 프롬프트, 같은 허용 도구, 같은 채점을 쓴다. 채점은 코디네이터의 최종 답으로 한다. 서브에이전트 원문은 채점하지 않는다.
+
+```bash
+# 에이전트: leak-scan | shell-diagnose | diff-review. 에이전트마다 Full과 Full−X를 따로 돈다.
+# 한 번에 최대 3개, 작업 폴더(마지막 인자)는 실행마다 다르게 준다. 실행당 약 $0.2~0.5, 상한 $1.5.
+PLUGIN=$T/full              evals/agents/run.sh leak-scan 1 $T/w-leak-full
+PLUGIN=$T/minus-leak-scan   evals/agents/run.sh leak-scan 1 $T/w-leak-minus
+# verification-loop: Full−X는 skills/verification-loop를 지운 복사본
+PLUGIN=$T/full                evals/verification-loop/headless/run.sh 1 $T/w-vl-full
+PLUGIN=$T/minus-verification-loop evals/verification-loop/headless/run.sh 1 $T/w-vl-minus
+```
+
+- 에이전트 채점은 결과만 본다: 원인·버그·발견을 위치와 함께 찾았나, 고칠 방법이나 틀린 결과를 구체적으로 적었나, 미끼(정상 파일, 무해한 이름 변경)를 문제로 적지 않았나, 비밀 값을 찍지 않았나, 변경 도구를 안 썼나(코디네이터와 서브에이전트 기록 둘 다), 픽스처가 그대로인가. 에이전트 자체 계약(F1 태그·제목 4개·글자 수)은 보지 않는다. 파일은 `evals/agents/<에이전트>/check-diet.sh`와 `prompt-diet.txt`다.
+- diff-review는 프롬프트가 "한 줄에 하나, `file:line`으로 시작, 없으면 `NONE`"을 요구한다. 그 줄만 발견으로 센다("이름 변경은 괜찮다" 같은 문장은 발견이 아니다).
+- 점수에 안 들어가는 `INFO` 줄이 실행마다 나온다: `available`(실행 시작 `system/init`에 에이전트·스킬이 있었나), `used`(실제로 불렀나), `rules reached`(세션 기록의 SessionStart 훅 출력에 rules 파일 제목이 있나), `cost`, `main context tokens`(코디네이터의 마지막 응답의 input+cache_read+cache_creation, 서브에이전트 제외). 알 수 없으면 `unknown`이다. 에이전트의 몫은 점수보다 `main context tokens`에 나온다(원문 출력을 메인 세션 밖에 두는 것이 목적이기 때문).
+- 읽는 법: 두 쪽 점수가 같고 Full−X의 `main context tokens`가 크게 늘지 않으면 후보다. Full에서 `used: no`면 점수 차가 에이전트 때문이 아니다.
+- 확인됨(2026-12-20 시험 실행, 에이전트 3개 × Full 1회): 셋 다 코디네이터가 에이전트를 부르지 않고 직접 했다(`used: no`). 그러면 Full과 Full−X는 사실상 같은 실행이라 점수·`main context tokens`가 같게 나온다. `used: no`인 쪽 차이는 에이전트 때문이 아니다. 에이전트마다 Full의 `used` 비율을 같이 적고, 늘 `no`면 "프롬프트가 부르게 하지 못함"으로 기록한다(프롬프트에 에이전트 이름을 넣으면 안 된다: 2절 규칙).
+- 보고서에 `~/.config/leak-scan/patterns.md`의 비공개 패턴이 인용될 수 있다. leak-scan 결과 파일은 저장·공유하지 않는다.
 
 ### 5. Full−X (후보만)
 
-3·4단계에서 자기 케이스 차이가 0 이하인 항목마다 `$F`를 복사해 그 항목만 지우고(rule이면 `rules/common/<파일>` 삭제) 3단계 명령을 다시 돈다. 출력 파일 이름은 `diet-2026-12-minus-<항목>.json`.
+3·4단계에서 자기 케이스 차이가 0 이하인 항목마다 `evals/diet-build.sh "$T/minus-<항목>" <경로>`로 그 항목만 지운 복사본을 만들고(rule이면 `rules/common/<파일>.md`) 3단계 명령을 그 복사본으로 다시 돈다. 출력 파일 이름은 `diet-2026-12-minus-<항목>.json`.
 
 ### 6. 정리
 
