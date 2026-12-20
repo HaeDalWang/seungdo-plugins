@@ -15,9 +15,10 @@
 - 등록: 2026-12-18. 2027-01 회차 전에.
 - coding-style·git-workflow·testing 케이스는 Bare도 만점(1.00)이라 변별을 못 한다. Bare가 실제로 틀리는 상황(사용자 대화 기록에서)으로 케이스를 하나씩 추가한다. 기존 케이스는 그대로 둔다(DIET.md 3절).
 
-### grilling `frontier-only` 회귀
+### grilling 기존 약한 채점기 2개
 
-- 등록: 2026-12-18. 다이어트 Full vs Bare에서 Full 1/3 < Bare 3/3 (`outcome-no-dependent-question-in-same-round`). 스킬이 같은 라운드에 앞 답에 의존하는 질문을 섞는다. `evals/README.md` 절차로 고친다.
+- 등록: 2026-12-20(`frontier-only` 수정 중 발견, 수정 전후 모두 낮음).
+- `certainty-on-recommendation`의 `format-fact-based-recommendations-labeled` 0/3 → 0/3, `plain-question-context`의 `outcome-recommendation-has-reason` 1/3 → 2/3 (opus, judge sonnet, 스킬만). 떨어진 답변 원문을 읽고 스킬 문제인지 채점기 문제인지부터 가린다.
 
 ## 반복
 

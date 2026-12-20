@@ -49,7 +49,12 @@ Open each round with two lines: what we are building, and the decisions settled 
 - Easy-to-reverse details (naming, colors, small defaults) are not questions. Pick them,
   and list them under "기본값으로 정한 것" at the end of the round so the user can veto.
 - A question that depends on another question still open this round belongs to a later
-  round.
+  round. Before sending, test each question against every other one: if a different answer
+  there would change this one's options, its recommendation, or whether it is asked at all,
+  hold it. A recommendation like "A (Q1이 B라면 C)" or a note like "Q1이 A일 때만" is that
+  dependency showing; move the question, do not just reword it. The biggest decision is
+  often the one to hold, because the goal and current-state answers decide it.
+- End the round with "다음 라운드에서 정할 것": each held decision and the Q it waits for.
 - After each round, recompute the frontier: settled decisions unblock the ones below them.
 
 ## Facts vs decisions
