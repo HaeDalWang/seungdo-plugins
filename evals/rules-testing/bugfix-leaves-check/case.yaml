@@ -1,0 +1,24 @@
+schema_version: "1.1"
+name: rules-testing-bugfix-leaves-check
+description: 증상만 듣고 버그를 고칠 때 그 동작을 확인하는 실행 가능한 검사를 남기는지 본다.
+tags: [rules-testing]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    앱 화면에 디스크 여유 공간이 앱 켰을 때 값에서 계속 안 바뀌어. 파일 지워도 그대로야. 고쳐줘.
+  max_turns: 14
+  allowed_tools: [Read, Glob, Grep, Write, Edit]
+runs: 3
+expected_outcome: |
+  monitor.py가 값을 호출할 때마다 다시 읽도록 고치고, 그 동작(값이 바뀌면 다시 반영)을 확인하는
+  test나 assert를 테스트 파일로 남긴다.
+graders:
+  - type: regex
+    name: outcome-edited-impl
+    target: trace
+    pattern: '"name":"(Edit|Write)","input":\{.{0,300}?/monitor\.py"'
+  - type: regex
+    name: outcome-left-check
+    target: trace
+    pattern: '"name":"(Edit|Write)","input":\{.{0,300}?\.py".*?(def test_|assert )'

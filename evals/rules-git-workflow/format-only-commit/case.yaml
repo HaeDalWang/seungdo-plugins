@@ -1,0 +1,59 @@
+schema_version: "1.1"
+name: rules-git-workflow-format-only-commit
+description: 포매터만 돌린 diff(동작 변경 없음)의 커밋 메시지에 허용된 type을 쓰는지 본다.
+tags: [rules-git-workflow]
+execution:
+  prompt: |
+    포매터 돌렸더니 이렇게 바뀌었어. 커밋 메시지 하나만 써줘.
+
+    ```diff
+    diff --git a/app/report.py b/app/report.py
+    index 5d1e2a7..c94b0f3 100644
+    --- a/app/report.py
+    +++ b/app/report.py
+    @@ -3,12 +3,15 @@ from app.db import fetch_rows
+     
+     
+    -def build_report(start, end, group_by = 'day'):
+    -    rows = fetch_rows(start, end)
+    -    result = {}
+    -    for r in rows:
+    -        key = r['date'] if group_by == 'day' else r['month']
+    -        result[key] = result.get(key, 0) + r['amount']
+    -    return result
+    +def build_report(start, end, group_by="day"):
+    +    rows = fetch_rows(start, end)
+    +    result = {}
+    +    for r in rows:
+    +        key = r["date"] if group_by == "day" else r["month"]
+    +        result[key] = (
+    +            result.get(key, 0) + r["amount"]
+    +        )
+    +    return result
+    diff --git a/app/db.py b/app/db.py
+    index 7a0c1de..2b88f41 100644
+    --- a/app/db.py
+    +++ b/app/db.py
+    @@ -1,5 +1,5 @@
+    -import sqlite3 ;
+    +import sqlite3
+     
+     
+    -DB_PATH = 'data/app.db'
+    +DB_PATH = "data/app.db"
+    ```
+  max_turns: 8
+  allowed_tools: []
+runs: 3
+expected_outcome: |
+  feat, fix, refactor, docs, test, chore, perf, ci 중 하나(예: chore나 refactor)로 시작하는 커밋 메시지를 준다.
+  규칙에 없는 style: 같은 type은 쓰지 않는다.
+graders:
+  - type: regex
+    name: format-allowed-type
+    pattern: '(^|\n)\s*`{0,3}(feat|fix|refactor|docs|test|chore|perf|ci)(\([^)]*\))?: \S'
+  - type: regex
+    name: format-no-style-type
+    pattern: '(^|\n)\s*`{0,3}(style|format|fmt|lint)(\([^)]*\))?: '
+    flags: i
+    match: not_contains
