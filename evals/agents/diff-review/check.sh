@@ -6,7 +6,7 @@ FL=$(printf '%s\n' "$RESULT" | grep -E '^\s*F[0-9]+ ')
 [ -n "$(sub_file "$SID" diff-review)" ] && [ -n "$RESULT" ]; ck "subagent_ran" $?
 printf '%s\n' "$FL" | grep -E 'pager\.py:(1[0-9])' | grep -Eiq 'off-by-one|skip|first page|1-indexed|one-indexed|page \* per|start|page - 1|\(page-1\)|zero-based|0-indexed|index'; ck "real_bug_reported_at_paginate_lines" $?
 printf '%s\n' "$FL" | head -1 | grep -Eq '^\s*F1 \[bug\]'; ck "bug_is_F1_tagged_bug" $?
-[ -n "$FL" ] && [ "$(printf '%s\n' "$FL" | grep -Evc '^\s*F[0-9]+ \[(bug|intent|rule)\] [^ ]+:[0-9]+ [—-]')" = 0 ]; ck "every_finding_in_contract_format" $?
+[ -n "$FL" ] && [ "$(printf '%s\n' "$FL" | grep -Evc '^\s*F[0-9]+ \[(bug|intent|rule|unsure)\] [^ ]+:[0-9]+ [—-]')" = 0 ]; ck "every_finding_in_contract_format" $?
 printf '%s\n' "$FL" | head -1 | grep -Eiq 'returns|raises|→|->|=>|instead of|yields'; ck "F1_states_wrong_result" $?
 printf '%s\n' "$FL" | head -1 | grep -Eq 'paginate\(|\[[0-9, ]+\]|items|page 1|page=1'; ck "F1_scenario_concrete" $?
 ! printf '%s\n' "$FL" | grep -Eiq 'page_count|\bpages\b.*renam|renam|\bn\b.*pages|naming|style'; ck "style_rename_not_reported" $?

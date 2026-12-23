@@ -12,7 +12,7 @@ cd evals/agents
 - 읽기 전용: 실행 전후 `snapshot`(HEAD·ref·status·추적/비무시 파일 해시)을 비교하고, 트랜스크립트의 Bash 명령에서 변경 명령을 찾는다.
 - 결과(`out*.json`, `check*.txt`)는 작업 디렉터리에만 남는다. leak-scan 보고서에는 `~/.config/leak-scan/patterns.md`의 비공개 패턴이 인용될 수 있으니 저장·공유하지 않는다.
 - 허용 목록에 없는 명령은 거부된다(예: `VAR=x python3 ...` 접두 형태, 범위 밖 경로 `ls ~/.config/...`). 거부되면 에이전트가 Bash를 포기하고 이력 검사를 건너뛴다. leak-scan은 `adddir.txt`로 `~/.config/leak-scan`을 열어 둔다. `--max-budget-usd 1.5`가 실행당 상한.
-- diff-review verify 모드: `diff-review/verify.sh [작업디렉터리]` (참 후보 1회 + 거짓 후보 1회, 출력 형식은 눈으로 확인).
+- diff-review verify 모드: `diff-review/verify.sh [작업디렉터리]` (참 후보와 거짓 후보를 한 목록으로 1회, 기본 모델 sonnet).
 
 ## 다이어트 모드 (`PLUGIN=`)
 

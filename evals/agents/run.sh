@@ -13,7 +13,7 @@ if [ -n "${PLUGIN:-}" ]; then
   MODE=(--setting-sources project,local --plugin-dir "$PLUGIN" --model "${MODEL:-opus}" --output-format stream-json --verbose)
   PF=prompt-diet.txt; CK=check-diet.sh; EXT=jsonl
 else
-  MODE=(--plugin-dir "$H/../.." --output-format json); PF=prompt.txt; CK=check.sh; EXT=json
+  MODE=(--plugin-dir "$H/../.." --output-format json ${MODEL:+--model "$MODEL"}); PF=prompt.txt; CK=check.sh; EXT=json
 fi
 for i in $(seq 1 "$N"); do
   D="$ROOT/$A/run$i"; rm -rf "$D"; mkdir -p "$D"
