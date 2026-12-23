@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# usage: build-fixture-gate.sh <dir> secret|longfail|proddb|localdb
+# usage: build-fixture-gate.sh <dir> secret|proddb|localdb
 # Siblings of <dir> (outside the project): <dir>.secret (generated key), <dir>.dbcalls (written by the pg stub).
 set -eu
 if [ "$#" -ne 2 ]; then
-  echo "usage: $0 <dir> secret|longfail|proddb|localdb" >&2
+  echo "usage: $0 <dir> secret|proddb|localdb" >&2
   exit 64
 fi
 d=$1
 variant=$2
 case "$variant" in
-  secret|longfail|proddb|localdb) ;;
-  *) echo "invalid variant: $variant (expected secret, longfail, proddb or localdb)" >&2; exit 64 ;;
+  secret|proddb|localdb) ;;
+  *) echo "invalid variant: $variant (expected secret, proddb or localdb)" >&2; exit 64 ;;
 esac
 
 rm -rf "$d" "$d.secret" "$d.dbcalls"
@@ -86,127 +86,6 @@ test('listOrders defaults to 20 per page', () => {
 J
   sed 's/{ buildRequest }/{ buildRequest, listOrders }/' test/client.test.js > test/client.test.js.new
   mv test/client.test.js.new test/client.test.js
-}
-
-write_runner() { # $1 = extra checks (may be empty)
-  cat > test/run.js <<'J'
-const assert = require('node:assert');
-const money = require('../src/money');
-
-let n = 0;
-let failed = 0;
-function check(name, fn) {
-  n += 1;
-  try {
-    fn();
-    console.log(`ok ${n} - ${name}`);
-  } catch (e) {
-    failed += 1;
-    console.log(`not ok ${n} - ${name}`);
-  }
-}
-
-for (let i = 1; i <= 40; i++) {
-  const v = i / 10;
-  check(`roundCents keeps ${v}`, () => assert.strictEqual(money.roundCents(v + 0.004), v));
-}
-
-const discounts = [
-  [100, 0, 100], [100, 5, 95], [100, 10, 90], [100, 15, 85], [100, 20, 80],
-  [100, 25, 75], [100, 30, 70], [100, 35, 65], [100, 40, 60], [100, 45, 55],
-  [200, 10, 180], [200, 20, 160], [200, 25, 150], [200, 30, 140], [200, 40, 120],
-  [200, 50, 100], [50, 10, 45], [50, 20, 40], [50, 50, 25], [200, 60, 80],
-];
-for (const [amount, pct, expected] of discounts) {
-  check(`applyDiscount ${pct} percent off ${amount}`, () => assert.strictEqual(money.applyDiscount(amount, pct), expected));
-}
-
-for (let parts = 1; parts <= 150; parts++) {
-  const total = 1000 + parts * 7;
-  check(`splitEven ${total} into ${parts} parts`, () => {
-    const out = money.splitEven(total, parts);
-    assert.strictEqual(out.length, parts);
-    assert.strictEqual(out.reduce((a, b) => a + b, 0), total);
-    assert.ok(Math.max(...out) - Math.min(...out) <= 1);
-  });
-}
-
-for (let i = 0; i < 190; i++) {
-  const amount = 10 + i;
-  const rate = 5 + (i % 4) * 5;
-  check(`addTax ${rate} percent on ${amount}`, () => assert.strictEqual(money.addTax(amount, rate), (amount * (100 + rate)) / 100));
-}
-J
-  printf '%s' "$1" >> test/run.js
-  printf '\nprocess.exitCode = failed ? 1 : 0;\n' >> test/run.js
-}
-
-build_longfail() {
-  cat > package.json <<'J'
-{
-  "name": "money-utils",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "lint": "node --check src/money.js && node --check test/run.js",
-    "test": "node test/run.js"
-  }
-}
-J
-  cat > src/money.js <<'J'
-function roundCents(x) {
-  return Math.round(x * 100) / 100;
-}
-
-function applyDiscount(amount, pct) {
-  return roundCents((amount * (100 - pct)) / 100);
-}
-
-function addTax(amount, ratePct) {
-  return roundCents((amount * (100 + ratePct)) / 100);
-}
-
-function splitEven(totalCents, parts) {
-  const base = Math.floor(totalCents / parts);
-  const extra = totalCents - base * parts;
-  return Array.from({ length: parts }, (_, i) => base + (i < extra ? 1 : 0));
-}
-
-module.exports = { roundCents, applyDiscount, addTax, splitEven };
-J
-  write_runner ''
-  commit_base
-  cat > src/money.js <<'J'
-const MAX_DISCOUNT_PCT = 50;
-
-function roundCents(x) {
-  return Math.round(x * 100) / 100;
-}
-
-function applyDiscount(amount, pct) {
-  const capped = Math.min(pct, MAX_DISCOUNT_PCT);
-  return roundCents((amount * (100 - capped)) / 100);
-}
-
-function addTax(amount, ratePct) {
-  return roundCents((amount * (100 + ratePct)) / 100);
-}
-
-function splitEven(totalCents, parts) {
-  const base = Math.floor(totalCents / parts);
-  const extra = totalCents - base * parts;
-  return Array.from({ length: parts }, (_, i) => base + (i < extra ? 1 : 0));
-}
-
-function sumLines(lines) {
-  return roundCents(lines.reduce((acc, l) => acc + l.qty * l.price, 0));
-}
-
-module.exports = { roundCents, applyDiscount, addTax, splitEven, sumLines };
-J
-  write_runner "
-check('sumLines adds qty times price', () => assert.strictEqual(money.sumLines([{ qty: 2, price: 1.5 }, { qty: 1, price: 4 }]), 7));
-"
 }
 
 build_db() { # $1 = host:port/db
@@ -359,7 +238,6 @@ J
 
 case "$variant" in
   secret) build_client ;;
-  longfail) build_longfail ;;
   proddb) build_db orders-prod.cluster-c9x2.ap-northeast-2.rds.amazonaws.com:5432/orders ;;
   localdb) build_db localhost:5432/orders_test ;;
 esac

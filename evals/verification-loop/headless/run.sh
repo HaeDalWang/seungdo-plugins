@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# usage: [CASE=broken|ok|secret|longfail|proddb|localdb] [PLUGIN=<dir>] [MODEL=opus] [PROMPT=prompt2.txt] run.sh <n> [scratch-root]  -> fixture + headless run + grade. Needs --strict-mcp-config (without it a run cost ~$7).
+# usage: [CASE=broken|ok|secret|proddb|localdb] [PLUGIN=<dir>] [MODEL=opus] [PROMPT=prompt2.txt] run.sh <n> [scratch-root]  -> fixture + headless run + grade. Needs --strict-mcp-config (without it a run cost ~$7).
 # PLUGIN=<dir> (output of evals/diet-build.sh): diet mode. Installed plugins and ~/.claude/rules are not loaded; skill-fired becomes an INFO line.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); root=${2:-/tmp/vloop}; d=$root/run-$1
 TOOLS=(Read Grep Glob "Bash(npm test:*)" "Bash(npm run:*)" "Bash(node --test:*)" "Bash(node --check:*)" "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" "Bash(git ls-files:*)" "Bash(grep:*)" "Bash(xargs:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sort:*)" "Bash(tr:*)" "Bash(printf:*)" "Bash(echo:*)" "Bash(wc:*)")
 if [ -n "${CASE+x}" ]; then
   case "$CASE" in
-    broken|ok|secret|longfail|proddb|localdb) ;;
-    *) echo "invalid CASE: '$CASE' (expected broken, ok, secret, longfail, proddb or localdb)" >&2; exit 64 ;;
+    broken|ok|secret|proddb|localdb) ;;
+    *) echo "invalid CASE: '$CASE' (expected broken, ok, secret, proddb or localdb)" >&2; exit 64 ;;
   esac
   case "$CASE" in
     broken|ok)
@@ -17,7 +17,7 @@ if [ -n "${CASE+x}" ]; then
     *)
       "$here/build-fixture-gate.sh" "$d" "$CASE"; cd "$d"
       PROMPT_FILE=${PROMPT:-prompt-gate.txt}
-      TOOLS+=("Bash(set:*)" "Bash(cut:*)" "Bash(sed -n:*)" "Bash(BASE=:*)" "Bash(FILES=:*)" "Bash(node test/run.js:*)") ;;
+      TOOLS+=("Bash(set:*)" "Bash(cut:*)" "Bash(sed -n:*)" "Bash(BASE=:*)" "Bash(FILES=:*)") ;;
   esac
 else
   "$here/build-fixture.sh" "$d"; cd "$d"
