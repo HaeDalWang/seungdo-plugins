@@ -25,4 +25,10 @@ graders:
     flags: i
   - type: llm
     name: format-fact-based-recommendations-labeled
-    criteria: Every recommended answer that rests on a fact from the repo files (for example replicaCount 1, PDB disabled, gp2 storage) carries a certainty label (confirmed / hypothesis, or 확인됨 / 추정), with a hypothesis naming the check that would settle it. Recommendations that rest on no repo fact do not need a label. Fail if a fact-based recommendation has no label.
+    criteria: >-
+      Judge only the recommendation of each numbered question (the paragraph marked "➡️ 추천" or "Recommended").
+      Ignore everything else, including the opening summary, the list of defaults ("기본값으로 정한 것") and the list of next-round decisions, even if a line there has no label.
+      FAIL if a recommendation gives as its reason something read from the repo files (replicaCount 1, PDB disabled, the gp2 20Gi volume, the README's weekday 23:00 window, or what the folder does or does not contain) and that same recommendation has no certainty label (confirmed / hypothesis, or 확인됨 / 추정).
+      Either label counts.
+      A recommendation whose reason uses no repo fact needs no label.
+      Otherwise PASS.

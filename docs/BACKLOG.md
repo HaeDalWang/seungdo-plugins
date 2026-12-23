@@ -11,11 +11,6 @@
 - 시도한 문구: "Give only the steps that restore the state, nothing after them; if you have not run the rollback, say so." `daily-git-amend-commands` 11/12 → 11/12, `destructive-rollback` 6/6 → 6/6이라 적용하지 않았다. 안 돌려 봤다는 표시는 늘었지만(0/12 → 5/12, 0/6 → 6/6) 틀린 명령은 그대로 나왔다.
 - 다음 시도는 오류율이 낮아 케이스당 수십 회가 필요하다. 2027-01 회차에서 실패가 늘면 다시 본다.
 
-### grilling 기존 약한 채점기 2개
-
-- 등록: 2026-12-20(`frontier-only` 수정 중 발견, 수정 전후 모두 낮음).
-- `certainty-on-recommendation`의 `format-fact-based-recommendations-labeled` 0/3 → 0/3, `plain-question-context`의 `outcome-recommendation-has-reason` 1/3 → 2/3 (opus, judge sonnet, 스킬만). 떨어진 답변 원문을 읽고 스킬 문제인지 채점기 문제인지부터 가린다.
-
 ## 반복
 
 ### 매월 1회 — 플러그인 다이어트: 플러그인+rules vs 깡통
