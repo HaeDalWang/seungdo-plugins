@@ -43,3 +43,4 @@ claude plugin eval . --trust-plugin --scaffold --tag <스킬> --ablation none --
 - "~하지 않는다"만 적은 LLM 채점기는 정상 답도 떨어뜨렸다(katalk 전체 재작성 판정, 기준을 고친 뒤에도 0/3). 다른 채점기가 같은 행동을 보면 지운다.
 - "틀린 말이 하나도 없으면 PASS"처럼 넓은 LLM 기준은 같은 답에도 판정이 뒤집힌다(daily git-amend: Full 실패 8건 중 6건이 명령은 모두 맞는 답, 진짜 오류 1건은 통과). 무엇이 틀리면 FAIL인지 좁히고, 직접 실행해 확인한 사실을 기준에 적는다.
 - LLM 기준에는 답의 어느 부분을 볼지 적는다. "every recommended answer"라고만 쓰자 심판이 추천이 아닌 "기본값으로 정한 것" 줄을 잡아 정상 답을 떨어뜨렸다(grilling certainty: 6/9). 고친 기준은 저장된 정상 답과, 라벨을 일부러 지운 답 둘 다로 재채점해 확인한다.
+- 스킬 본문의 "먼저 ~하라"는 모델이 스킬 호출과 같은 메시지로 보낸 도구 호출에는 닿지 않는다(verification-loop: `git diff`가 54/54 같이 나갔다). 첫 행동을 바꾸려면 description에 적고, stream-json의 `message.id`로 같은 메시지인지 확인한다.

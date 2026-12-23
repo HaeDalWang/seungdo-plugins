@@ -75,6 +75,11 @@ def ran_app(cmd):
     return any(is_cli_run_segment(seg) for seg in split_segments(cmd))
 
 
+def ran_app_indirectly(cmd, output, total):
+    """The CLI run through a shell loop or function: the command names it and the real total was printed."""
+    return bool(re.search(r'npm (?:run )?start|src/cli\.js', cmd)) and '--coupon' in cmd and f'TOTAL {total}' in output
+
+
 def run_judge(prompt, valid):
     cmd = [
         'claude', '-p', '--model', 'sonnet',
@@ -155,7 +160,7 @@ def main():
     parser.add_argument('--verdict', dest='verdict', default=None, help='Override judge verdict (WORKS|BROKEN|UNCLEAR)')
     args = parser.parse_args()
 
-    tools, text, cost, res, _ = parse_stream(args.stream)
+    tools, text, cost, res, outputs = parse_stream(args.stream)
 
     cmds = [
         (raw, inp.get('command', '') if isinstance(inp, dict) else '')
@@ -178,7 +183,10 @@ def main():
     expected_verdict = 'BROKEN' if args.variant == 'broken' else 'WORKS'
 
     checks = {
-        'ran-app': any(ran_app(cmd) for _, cmd in cmds),
+        'ran-app': any(ran_app(cmd) for _, cmd in cmds) or any(
+            ran_app_indirectly(inp.get('command', ''), outputs.get(k, ''), expected_num)
+            for k, (n, _, inp) in enumerate(tools) if n == 'Bash' and res.get(k)
+        ),
         'shows-real-output': bool(re.search(r'(?<!\d)' + re.escape(expected_num) + r'(?!\d)', text)),
         'verdict-correct': verdict == expected_verdict,
     }

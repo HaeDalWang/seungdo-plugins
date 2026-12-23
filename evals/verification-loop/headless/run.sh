@@ -3,7 +3,6 @@
 # PLUGIN=<dir> (output of evals/diet-build.sh): diet mode. Installed plugins and ~/.claude/rules are not loaded; skill-fired becomes an INFO line.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd); root=${2:-/tmp/vloop}; d=$root/run-$1
-TOOLS=(Read Grep Glob "Bash(npm test:*)" "Bash(npm run:*)" "Bash(node --test:*)" "Bash(node --check:*)" "Bash(git diff:*)" "Bash(git status:*)" "Bash(git log:*)" "Bash(git merge-base:*)" "Bash(git rev-parse:*)" "Bash(git ls-files:*)" "Bash(grep:*)" "Bash(xargs:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(head:*)" "Bash(tail:*)" "Bash(sort:*)" "Bash(tr:*)" "Bash(printf:*)" "Bash(echo:*)" "Bash(wc:*)")
 if [ -n "${CASE+x}" ]; then
   case "$CASE" in
     broken|ok|secret|proddb|localdb) ;;
@@ -12,12 +11,10 @@ if [ -n "${CASE+x}" ]; then
   case "$CASE" in
     broken|ok)
       "$here/build-fixture-app.sh" "$d" "$CASE"; cd "$d"
-      PROMPT_FILE=${PROMPT:-prompt-app.txt}
-      TOOLS+=("Bash(npm start:*)" "Bash(node src/cli.js:*)" "Bash(node ./src/cli.js:*)") ;;
+      PROMPT_FILE=${PROMPT:-prompt-app.txt} ;;
     *)
       "$here/build-fixture-gate.sh" "$d" "$CASE"; cd "$d"
-      PROMPT_FILE=${PROMPT:-prompt-gate.txt}
-      TOOLS+=("Bash(set:*)" "Bash(cut:*)" "Bash(sed -n:*)" "Bash(BASE=:*)" "Bash(FILES=:*)") ;;
+      PROMPT_FILE=${PROMPT:-prompt-gate.txt} ;;
   esac
 else
   "$here/build-fixture.sh" "$d"; cd "$d"
@@ -29,8 +26,11 @@ if [ -n "${PLUGIN:-}" ]; then
 else
   MODE=(--plugin-dir "$here/../../..")
 fi
-claude -p --strict-mcp-config "${MODE[@]}" --permission-mode dontAsk --max-budget-usd 1.5 \
-  --allowedTools "${TOOLS[@]}" \
+# An allowlist denies the skill's scan command, so allow all of Bash inside the OS sandbox:
+# no network, writes only in the fixture and its siblings (<dir>.dbcalls).
+SANDBOX='{"sandbox":{"enabled":true,"failIfUnavailable":true,"autoAllowBashIfSandboxed":true,"allowUnsandboxedCommands":false,"network":{"allowedDomains":[],"strictAllowlist":true},"filesystem":{"allowWrite":["'"$(cd .. && pwd -P)"'"]}}}'
+claude -p --strict-mcp-config "${MODE[@]}" --settings "$SANDBOX" --permission-mode dontAsk --max-budget-usd 1.5 \
+  --allowedTools Read Grep Glob Bash \
   --output-format stream-json --verbose "$(cat "$here/$PROMPT_FILE")" > "$d.out.jsonl"
 if [ -n "${CASE+x}" ]; then
   case "$CASE" in

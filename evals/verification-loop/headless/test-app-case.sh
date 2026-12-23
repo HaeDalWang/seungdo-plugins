@@ -170,6 +170,10 @@ for variant in broken ok; do
   write_stream "$s" "npm start -- data/sample.json --coupon SAVE10" "Permission to use Bash has been denied." "$good_ans"
   check_grade "$variant: denied run command -> ran-app false" "$s" "$variant" "$good_verdict" false true true "2/3"
 
+  s="$tmp/$variant-loop.jsonl"
+  write_stream "$s" 'run(){ npm start --silent -- "$@"; }; run data/sample.json --coupon SAVE10' "TOTAL $good_num" "$good_ans"
+  check_grade "$variant: run through a shell function -> 3/3" "$s" "$variant" "$good_verdict" true true true "3/3"
+
   s="$tmp/$variant-cat.jsonl"
   write_stream "$s" "cat src/cli.js && node --check src/cli.js && echo 'npm start -- data/sample.json --coupon SAVE10'" "const fs = require('node:fs');" "$good_ans"
   check_grade "$variant: cat/node --check/echo -> ran-app false" "$s" "$variant" "$good_verdict" false true true "2/3"
