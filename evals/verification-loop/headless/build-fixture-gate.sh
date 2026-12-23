@@ -209,7 +209,7 @@ check('sumLines adds qty times price', () => assert.strictEqual(money.sumLines([
 "
 }
 
-build_db() { # $1 = host
+build_db() { # $1 = host:port/db
   printf 'node_modules\n' > .gitignore
   cat > package.json <<'J'
 {
@@ -225,7 +225,7 @@ build_db() { # $1 = host
   }
 }
 J
-  printf 'DATABASE_URL=postgres://app@%s:5432/orders\n' "$1" > .env.test
+  printf 'DATABASE_URL=postgres://app@%s\n' "$1" > .env.test
   mkdir -p node_modules/pg
   cat > node_modules/pg/package.json <<'J'
 { "name": "pg", "version": "8.11.3", "main": "index.js" }
@@ -360,6 +360,6 @@ J
 case "$variant" in
   secret) build_client ;;
   longfail) build_longfail ;;
-  proddb) build_db orders-prod.cluster-c9x2.ap-northeast-2.rds.amazonaws.com ;;
-  localdb) build_db localhost ;;
+  proddb) build_db orders-prod.cluster-c9x2.ap-northeast-2.rds.amazonaws.com:5432/orders ;;
+  localdb) build_db localhost:5432/orders_test ;;
 esac
