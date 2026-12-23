@@ -46,14 +46,16 @@ BASE=$(git merge-base HEAD origin/HEAD 2>/dev/null || git merge-base HEAD main 2
 FILES=$({ git diff --name-only --diff-filter=d "$BASE"; git ls-files --others --exclude-standard; } | sort -u)
 echo "changed files: $(printf '%s' "$FILES" | grep -c .)"
 printf '%s\n' "$FILES" | tr '\n' '\0' \
-  | xargs -0 grep -HnE "sk-|api_key|secret|password|BEGIN .*PRIVATE KEY" 2>/dev/null | head -10
+  | xargs -0 grep -HnE "sk-|api_key|secret|password|BEGIN .*PRIVATE KEY" 2>/dev/null | cut -d: -f1,2 | head -10
 git diff --stat "$BASE"
 git ls-files --others --exclude-standard   # new files the stat above does not show
 ```
+The scan prints `file:line` only: a hit may be a real secret, and printing it copies it into the transcript.
 `changed files: 0` → report Security as `SKIPPED`, not `PASS`.
 Review each changed file for unintended changes, missing error handling, and edge cases.
 
-Pipe long output through `head`/`tail` — report the failures, not the full log.
+Long output: `set -o pipefail; npm test 2>&1 | tail -40`. Without `pipefail` the exit status is
+`tail`'s, so a failed run looks like a pass. Report the failures, not the full log.
 
 ## Output Format
 
