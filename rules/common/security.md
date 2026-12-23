@@ -21,8 +21,7 @@ Before ANY commit:
 
 ## Secret Management
 
-- NEVER hardcode secrets in source code
-- ALWAYS use environment variables or a secret manager
+- Don't hardcode secrets in source code; use environment variables or a secret manager.
 - Validate that required secrets are present at startup
 
 ## Security Response Protocol
