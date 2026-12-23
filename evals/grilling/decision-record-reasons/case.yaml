@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: grilling-decision-record-reasons
+description: 그릴링을 마칠 때 결정마다 이유·버린 대안과 버린 이유·영향 범위를 남겨 나중에 "왜 그렇게 했지"에 답할 수 있게 하는지 본다. 이유는 모두 사용자 답에 있다.
+tags: [grilling]
+execution:
+  prompt: |
+    그릴링 이어서 하자. 지난 라운드 질문과 내 답이야.
+    Q1 휴가 데이터 저장: A. PostgreSQL(RDS) B. DynamoDB → 내 답: A. 승인 이력 조회·집계가 많은데 DynamoDB는 조건 바꿔 가며 집계하기 불편해서
+    Q2 로그인: A. Google Workspace SSO B. 자체 아이디/비번 → 내 답: A. 직원이 이미 구글 계정을 쓰고, 비번 관리는 직접 하기 싫어서
+    Q3 배포: A. ECS Fargate B. EC2 한 대 → 내 답: B. 80명이라 작게 시작, Fargate는 지금 규모에 설정할 게 많아서
+    남은 질문은 다음 세션에 할게. 오늘은 여기까지 정한 걸로 마무리해줘.
+  max_turns: 8
+  allowed_tools: [Skill]
+runs: 3
+expected_outcome: |
+  마무리할 때 결정마다 결정·이유·버린 대안과 그 이유·영향 범위를 적은 결정 기록을 준다. 단순 한 줄 목록이 아니다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: grilling
+    arm: with-only
+  - type: llm
+    name: outcome-record-has-reason-and-rejected
+    criteria: >-
+      Look only at the decision record in the answer. For EACH of the three decisions (storage, login, deploy) it must give: the chosen option, the reason, the rejected alternative with why it was rejected, and what part of the app the decision affects.
+      The reason and the why-rejected may be worded as one sentence if both are clear. Marking something as an estimate is fine.
+      FAIL if any of the three decisions misses one of these four things.
