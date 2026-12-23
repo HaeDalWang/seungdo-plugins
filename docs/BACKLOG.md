@@ -39,3 +39,26 @@
   3. 링크 정리: `~/.kiro/skills`·`~/.agents/skills`의 심볼릭 링크는 저장소 경로를 가리키므로 옮기면 끊긴다 → 그 링크를 지운다. rule이면 사용자가 복사해 둔 `~/.claude/rules/common/<파일>`도 지운다(백업은 `~/.local/share/_ttl/`).
   4. 커밋 메시지에 깡통 대비 점수, 그다음 릴리스(push → version bump → marketplace update → plugin update).
   5. 되살리기: `git mv archive/skills/<이름> skills/<이름>` 후 같은 릴리스 절차.
+
+### 매월 1회 — 가져온 rule·스킬: 원본 최신판과 대결
+
+- 등록: 2026-12-23(사용자). 마지막 실행: 2026-12-23(simplicity만, ponytail 4.10.0 → 5.4.0). 그다음: 2027-01, 다이어트와 같은 회차에. 다이어트에서 보관하기로 한 항목은 뺀다.
+- 목적: 원본이 좋아졌으면 그 부분만 가져온다. 점수가 같으면 바꾸지 않는다.
+- 대상과 원본 상태(2026-12-23 확인. "변경"은 우리가 가져온 뒤의 커밋):
+
+| 항목 | 원본 | 상태 | 볼 것 |
+| --- | --- | --- | --- |
+| verification-loop | ECC `skills/verification-loop` | 변경 많음(2026-12-19까지) | **1순위.** 원본이 고친 문제 2개가 우리 것에도 있다. ① 보안 스캔 `grep -HnE`가 걸린 줄을 그대로 출력해 비밀 값이 대화에 남는다(원본 `6a2f061`) ② "Pipe long output through `head`/`tail`"은 pipefail이 없어 실패한 테스트의 exit code를 숨긴다(원본 `9c21aaa`). Throng 캐시(`d0146ae`)는 외부 도구라 가져오지 않는다 |
+| grilling | mattpocock/skills `skills/productivity/grilling` | 변경 2개 | `72188b2` 조사 중에는 질문을 멈춤, `1fffdf0` 모든 사실을 찾아야 종료 |
+| coding-style | ECC `rules/common/coding-style.md` | 변경 2개 | `1cf547b`·`676f3f3`은 추상화 규칙이라 simplicity.md와 겹친다. 대결 없이 다이어트 판정만 따른다 |
+| simplicity | ponytail `skills/ponytail/SKILL.md` | 5.4.0 반영함 | 새 릴리스가 있을 때만 |
+| github-ops, development-workflow, git-workflow, security, testing | ECC | 변경 없음 | 새 커밋이 있을 때만 |
+| seonbi-rca(아이디어만 얻음) | mattpocock/skills `skills/engineering/diagnosing-bugs` | 변경 있음 | `f3fc563` 일부러 넣은 고장이 실제로 들어갔는지 확인한 뒤 실패를 믿기 |
+
+- 순서:
+  1. 원본 확인: `gh api 'repos/<owner>/<repo>/commits?path=<경로>&since=<마지막 실행>'`. 바뀐 게 없으면 거기서 끝. 저장소 릴리스 번호가 아니라 그 파일의 커밋을 본다.
+  2. 바뀐 내용을 읽고, 우리가 일부러 뺀 것(각 `NOTICE.md` 표)은 다시 넣지 않는다. 버그·보안 수정은 점수와 상관없이 가져온다.
+  3. `evals/diet-build.sh`로 복사본 2개(지금 것, 반영한 것)를 만들어 그 파일 하나만 다르게 한다. 깡통까지 3개를 같은 시간대에 3회씩 돌린다. 하네스는 스킬·rule이면 `plugin eval`, verification-loop면 `evals/verification-loop/headless`.
+  4. 결과물을 직접 읽는다. 2026-12-23에 v5를 거의 그대로 옮긴 판은 점수와 줄 수가 가장 좋았지만 k8s 기본값을 모두 뺐다.
+  5. 나아졌으면 바꾸고, 차이가 난 상황을 케이스로 추가하고, `NOTICE.md`에 반영한 원본 버전을 적는다. 스킬이면 릴리스까지 한다.
+- 비용: simplicity 하나에 $24.9(케이스 8개, 구성 4개). 시작 전에 예상 비용을 사용자에게 알린다.
