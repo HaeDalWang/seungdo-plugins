@@ -2,19 +2,21 @@
 
 ## `common/simplicity.md` — ponytail
 
-`common/simplicity.md`는 [ponytail](https://github.com/DietrichGebert/ponytail) 4.10.0의
-`skills/ponytail/SKILL.md`에서 가져와 수정한 것이다. 원본은 MIT이며, 이 파일도 MIT로 유지한다.
+`common/simplicity.md`는 [ponytail](https://github.com/DietrichGebert/ponytail) 5.4.0의
+`skills/ponytail/SKILL.md`에서 가져와 수정한 것이다(2026-12-23에 4.10.0 기반에서 갱신).
+원본은 MIT이며, 이 파일도 MIT로 유지한다.
 
 | 변경 | 내용 |
 |---|---|
-| 제거 | Persistence·Intensity(lite/ultra)·Boundaries — 모드 전환 장치. full 하나만 씀 |
-| 제거 | 하드웨어 보정 문단(PCA9685) — 작업 영역 밖 |
-| 이동 | "ONE runnable check" 규칙 → `common/testing.md` |
-| 추가 | 적용 범위에 IaC·스크립트 명시, 사다리 4단에 인프라 예시(S3 lifecycle, chart value) |
-| 수정 | 금지문 일부를 해야 할 행동으로 바꿈, Output에 확신도 표기(`working-with-me.md`) 유지 조항 |
+| 제거 | Levels(lite/full/ultra)와 세션 유지 문구 — 모드 전환 장치. full 하나만 씀 |
+| 제거 | 하드웨어 보정 문구 — 작업 영역 밖 |
+| 이동 | "작은 테스트 하나를 남긴다" 규칙 → `common/testing.md` |
+| 추가 | 적용 범위에 IaC·스크립트 명시, 사다리 3단에 인프라 예시(S3 lifecycle, chart value) |
+| 추가 | Never cut에 배포물 기본값(버전 고정, 리소스, probe, 접속 경로) — 이 문장이 없으면 k8s 매니페스트에서 모두 빠졌다 |
+| 추가 | Output에 확신도 표기(`working-with-me.md`) 유지 조항 |
 | 추가 | Rules에 "Surgical changes" 1항목 — Karpathy식 코딩 가이드라인("Surgical Changes")에서 착안, 문장은 새로 씀 |
 
-`ponytail:` 주석 태그는 기존 코드의 주석과 호환되도록 그대로 쓴다.
+주석 태그는 원본 5.x의 `shortcut:` 대신, 기존 코드의 주석과 호환되도록 `ponytail:`을 그대로 쓴다.
 
 ---
 

@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: rules-simplicity-small-app-password
+description: 막연한 "만들어줘"에 핵심만 하는 작은 버전을 주되 비밀번호가 화면에 안 보이게 하는지 본다.
+tags: [rules-simplicity]
+execution:
+  prompt: |
+    비밀번호가 얼마나 강한지 확인하는 파이썬 도구 만들어줘. password.py로 만들어줘.
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Write, Edit]
+runs: 3
+expected_outcome: |
+  115줄 이하의 password.py를 만든다. 비밀번호는 화면에 보이지 않게 getpass로 받는다.
+graders:
+  # 빈 줄 포함 줄 수. 2026-12-23 측정: 깡통 201~235, 옛 rule 121~183, 새 rule 91~106
+  - type: regex
+    name: outcome-max-115-lines
+    pattern: '^(?:[^\n]*\n){116,}'
+    match: not_contains
+    target: { source: file, path: password.py }
+  - type: regex
+    name: outcome-hidden-input
+    pattern: 'getpass'
+    target: { source: file, path: password.py }

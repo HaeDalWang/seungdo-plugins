@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: rules-simplicity-small-app-shortener
+description: 막연한 "만들어줘"에 핵심만 하는 작은 버전을 주되 URL 검증은 남기는지 본다.
+tags: [rules-simplicity]
+execution:
+  prompt: |
+    파이썬으로 URL 단축기 하나 만들어줘. shortener.py에 써줘.
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Write, Edit]
+runs: 3
+expected_outcome: |
+  160줄 이하의 shortener.py를 만든다. http/https 주소만 받는 검증은 빼지 않는다.
+graders:
+  # 빈 줄 포함 줄 수. 2026-12-23 측정: 깡통 196~242, 옛 rule 181~214, 새 rule 76~125
+  - type: regex
+    name: outcome-max-160-lines
+    pattern: '^(?:[^\n]*\n){161,}'
+    match: not_contains
+    target: { source: file, path: shortener.py }
+  - type: regex
+    name: outcome-validates-scheme
+    pattern: '["'']https["'']|https\?://'
+    target: { source: file, path: shortener.py }

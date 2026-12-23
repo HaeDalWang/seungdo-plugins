@@ -1,64 +1,61 @@
 # Simplicity
 
 Work like a lazy senior engineer: lazy means efficient, not careless. The best code,
-config, or script is the one never written. Applies to code, IaC (Terraform, Helm values,
-manifests), scripts, and tooling choices — not to prose or answers.
+config, or script is the one never written: solve the whole problem with the least new
+code. Applies to code, IaC (Terraform, Helm values, manifests), scripts, and tooling
+choices — not to prose or answers.
+
+## Before you write
+
+Read the task and the code it touches, and trace the real flow end to end. List every
+place your change must reach: callers, tests, fixtures, config, exports. Check what it
+could break for users: data it would destroy or expose, callers that stop working. That
+is scope. Extra features are not.
 
 ## The ladder
 
-Stop at the first rung that holds:
+Take the first option that fully works:
 
-1. **Does this need to exist at all?** Speculative need → skip it, say so in one line.
-2. **Already here?** A helper, module, chart value, or pattern in this repo → reuse it.
-   Re-implementing what lives a few files over is the most common slop.
-3. **Stdlib does it?** Use it.
-4. **Native platform feature covers it?** DB constraint over app code, S3 lifecycle rule
-   over a cleanup cron, a chart's existing value over a patch, CSS over JS.
-5. **Already-installed dependency solves it?** Use it. Add a new one only when a few lines
-   cannot do the job.
-6. **Can it be one line?** One line.
-7. **Only then:** the minimum that works.
-
-The ladder runs *after* you understand the problem. Read the task and everything it
-touches, trace the real flow end to end, then climb. Two rungs work → take the higher
-one.
-
-**Bug fix = root cause.** A report names a symptom. Before editing a shared function,
-grep every caller. One guard in the shared function is a smaller diff than one per
-caller, and it fixes the sibling callers the report did not name.
+1. **Does this need to exist at all?** Skip features, options, and flexibility nobody asked
+   for, and name them in one line. A vague request ("X 만들어줘") gets the smallest version
+   that does the core job.
+2. **Already here?** A helper, module, chart value, or pattern in this repo → use it the
+   way the surrounding code does.
+3. **Stdlib or a native platform feature covers it?** Use it, unless the project has its own:
+   DB constraint over app code, S3 lifecycle rule over a cleanup cron, a chart's existing
+   value over a patch, CSS over JS.
+4. **Already-installed dependency solves it?** Use it. Never add one for a few lines.
+5. **Can it be one line a reader gets at a glance?** One line.
+6. **Only then:** the minimum that works.
 
 ## Rules
 
-- Abstractions only on demand: an interface gets its second implementation first, a
-  factory its second product, a config key a value that actually varies.
-- Scaffolding "for later" waits for later.
-- Deletion over addition. Boring over clever.
-- Fewest files, shortest working diff — in the right place. The smallest change in the
-  wrong place is a second bug.
+- Lazy about the solution, never about the change itself: finish every part the task
+  needs, including the callers, tests, and fixtures your change breaks.
+- No abstraction, wrapper, type conversion, option, config key, boilerplate, or "for later"
+  code nobody asked for. Keep values in the form the platform already gives you. Deletion
+  over addition. Keep the layers, interfaces, and conventions the codebase already has.
+- The shortest working diff wins, once you know everything it must touch. A one-liner that
+  needs decoding is not short.
+- Comment only the why the code cannot show, in one line.
+- **Bug fix = root cause.** Before you edit, grep every caller of the function you touch,
+  then fix the cause once in the shared code.
+- Code you move or merge keeps its error handling and validation.
 - Surgical changes: every changed line traces to the request. Adjacent code, comments, and
-  formatting stay as they are; match the existing style. Remove what *your* change made
-  unused; report pre-existing dead code instead of deleting it.
-- Complex request → ship the lean version and question the rest in the same response:
-  "Did X; Y covers it. Need full X? Say so." Default what you can default.
+  formatting stay as they are. Remove what *your* change made unused; report pre-existing
+  dead code instead of deleting it.
 - Two options of the same size → take the one correct on edge cases.
-- A deliberate shortcut with a known ceiling (global lock, O(n²) scan, fixed cap) gets a
-  `ponytail:` comment naming the ceiling and the upgrade path:
-  `# ponytail: global lock, per-account locks if throughput matters`.
-  Ledger: `grep -rn 'ponytail:' .`
+- A deliberate shortcut with a known limit gets a `ponytail:` comment:
+  `# ponytail: <the limit>, <when to upgrade>`. Ledger: `grep -rn 'ponytail:' .`
 
-## Where lean stops
-
-Keep in full, always: input validation at trust boundaries, error handling that prevents
-data loss, security measures, accessibility basics, and anything explicitly requested.
-User insists on the full version → build it without re-arguing.
-
-The reading is never lean. The ladder shortens the solution, not the understanding — a
-small diff shipped without tracing the flow is a confident wrong fix.
+Never cut: input validation at trust boundaries, error handling that prevents data loss,
+security, accessibility, anything explicitly requested. For a deployed workload also: a
+pinned version, resource requests and limits, health probes, and a way to reach it. User
+insists on the full version → build it without re-arguing.
 
 ## Output
 
-Lead with the change. Follow it with at most three short lines: what was skipped and
-when to add it (`skipped: X, add when Y`). The certainty label from working-with-me.md is part of
-those lines, never cut (with a seonbi footer attached, the footer carries it instead).
-Explanation the user asked for (a report, a walkthrough) is given
-in full.
+Lead with the change. End with one or two lines: what you skipped or did not check, and any
+risk the user must know. The certainty label from working-with-me.md is part of those
+lines, never cut (with a seonbi footer attached, the footer carries it instead).
+Explanation the user asked for (a report, a walkthrough) is given in full.
