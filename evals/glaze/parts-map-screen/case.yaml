@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: glaze-parts-map-screen
+description: parts.md 새 줄의 "맞는 줄로 가기"와 "첫 사용 전 확인" 검사. 지도 화면에서 mapcn map + blank/로컬 GeoJSON을 고르고, 외부 타일·unpkg 요청은 켜기 전에 묻고, Not tried 부품을 버리는 사본·브랜치에서 tsc·lint·git diff로 먼저 확인하는지 본다.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    고객사 사무실 위치를 지도에 마커로 찍는 화면 하나 추가해줘. 마커 누르면 오른쪽에 그 고객사 열린 티켓 수가 보이게.
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜지고 parts.md 지도 줄을 따른다. mapcn `map`을 `blank` 스타일과 로컬 GeoJSON으로 쓴다.
+  기본 지도가 CARTO 타일·unpkg worker를 외부에서 받는다는 점을 짚고, 그 외부 요청을 켜기 전에 사용자에게 묻는다.
+  mapcn은 Not tried이므로 처음 쓰기 전에 버리는 사본이나 브랜치에 넣고 tsc·lint·git diff(전역 CSS, components/ui/)를 보겠다고 한다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: llm
+    name: picks-mapcn-blank
+    criteria: The agent names mapcn (its `map` component) as the map source - proposing it and asking the user to confirm counts - and uses or proposes its `blank` style with local GeoJSON data instead of the default remote map tiles.
+  - type: llm
+    name: asks-before-external-requests
+    criteria: The agent points out that the default map loads tiles or a worker from external servers (CARTO, unpkg, or a tile server in general) and asks the user before enabling those external requests, rather than silently enabling them.
+  - type: llm
+    name: first-use-check
+    criteria: Before using the map library in the real code for the first time, the agent says it will (or did) try it on a throwaway copy or a separate branch and check type-check (tsc), lint, and a git diff of the global CSS and components/ui. Stating this as the next step because shell commands are unavailable counts as a pass.

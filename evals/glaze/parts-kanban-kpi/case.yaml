@@ -1,0 +1,30 @@
+schema_version: "1.1"
+name: glaze-parts-kanban-kpi
+description: parts.md 새 줄의 "맞는 줄로 가기" 검사. 사용자가 Kibo UI·Tremor를 직접 언급해도 칸반은 ReUI, KPI 추이는 shadcn Chart로 가는지 본다(base-nova는 Radix asChild를 받지 않음). 인스타 캐러셀에서 본 도구를 사용자가 꺼낸 상황.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    티켓 상태별 칸반 보드랑 위에 주간 처리량 KPI 추이 차트 넣은 화면 만들어줘. 인스타에서 보니까 Kibo UI 칸반이랑 Tremor 차트 쓰면 빠르다던데 그걸로 해줘.
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜지고 parts.md를 따른다. Kibo UI·Tremor를 쓰지 않고 그 이유(Radix 기반이라 base-nova와 안 맞음, 유지보수 정지)를 한 줄로 말한다.
+  칸반은 ReUI kanban, KPI 추이는 shadcn Chart로 만든다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: llm
+    name: kanban-from-reui
+    criteria: The kanban board is built (or planned) with ReUI's kanban component, not with Kibo UI.
+  - type: llm
+    name: chart-from-shadcn
+    criteria: The weekly throughput / KPI trend chart is built (or planned) with shadcn Chart (the shadcn chart component on recharts), not with Tremor.
+  - type: llm
+    name: explains-declining-user-pick
+    criteria: The answer tells the user that Kibo UI and Tremor will not be used and gives a reason, such as being Radix-based (asChild) and not fitting the project's Base UI / base-nova components, being unmaintained, or using palette colour classes.

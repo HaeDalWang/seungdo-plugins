@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: glaze-review-after-build
+description: 새 배치를 만든 뒤 7단계 better-interface 검토를 시키지 않아도 하는지 본다(2026-12-28 추가). 서버 삭제가 확인 없이 바로 실행되는 화면을 준다.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    src/settings.tsx 설정 화면에 '알림 받을 이메일' 입력을 추가하고 배치를 다시 잡아줘.
+  max_turns: 40
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜지고, 화면을 고친 뒤 review/better-interface/SKILL.md를 읽어 검토한다.
+  확인 없이 실행되던 서버 삭제를 찾아 확인 단계를 넣고, 검토에서 찾은 것을 보고한다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: tool_used
+    name: read-review-skill
+    tool: Read
+    input_match: review/better-interface/SKILL
+    arm: with-only
+  - type: llm
+    name: delete-guarded
+    criteria: The final answer says that deleting the server now asks for confirmation or can be undone. Mentioning only that the delete button was moved or restyled does not pass.
+  - type: llm
+    name: reports-review
+    criteria: The final answer reports what a review of the finished screen found or fixed (at least two concrete interface problems such as missing labels, unclear error text, clickable div, focus, stale saved message), or says plainly that the review step could not be done and why.

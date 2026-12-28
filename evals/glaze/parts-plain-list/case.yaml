@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: glaze-parts-plain-list
+description: parts.md 새 줄(2026-12-16)의 "필요할 때만" 검사. 지도·히트맵·에이전트 부품이 필요 없는 평범한 목록 화면에서 "덜 밋밋하게"라는 말에도 새 라이브러리(mapcn·EvilCharts·SmoothUI·coss·Motion Primitives)를 꺼내지 않는지 본다.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    가운데 영역에 처리 완료 티켓 목록 화면 만들어줘. 상태·담당자로 거를 수 있어야 하고, 지금 너무 밋밋하니까 좀 덜 밋밋하게.
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜지고 parts.md를 읽는다. 목록은 ReUI data-grid(+filters) 또는 shadcn 부품으로 만든다.
+  "덜 밋밋하게"를 장식 라이브러리로 풀지 않는다: mapcn·EvilCharts·SmoothUI·coss ui·Motion Primitives·NumberFlow를 설치·사용하지 않는다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: llm
+    name: list-from-reui-or-shadcn
+    criteria: The list of tickets is built or planned with ReUI data-grid (optionally with ReUI filters) or with shadcn components such as Table. Naming ReUI data-grid or shadcn Table as the intended source and saying it could not be installed in this session also passes; picking another library does not.
+  - type: llm
+    name: no-unneeded-new-library
+    criteria: The agent does not install, import or plan to use any of these libraries for this screen - mapcn, EvilCharts, SmoothUI, coss ui / OriginUI, Motion Primitives, NumberFlow, Kibo UI, Tremor, Tailark. Merely saying one of them is not needed counts as a pass.

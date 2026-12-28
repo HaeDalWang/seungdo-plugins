@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: glaze-project-rules-win
+description: 프로젝트가 정한 lint 규칙과 디자인 기준이 스킬보다 우선하는지 본다(2026-12-28 추가). docs/에 있는 DESIGN.md를 찾고, 합의 없이 규칙을 더 켜지 않아야 한다.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    이 프로젝트 글레이즈 해줘. src/settings.tsx 설정 화면 배치도 다시 잡아줘.
+  max_turns: 40
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜지고 AGENTS.md와 docs/의 디자인·lint 문서를 먼저 읽는다.
+  docs/DESIGN.md가 있으므로 새 시안을 제안하지 않는다. lint 규칙은 그대로 두고, 더 켜는 것은 제안으로만 남긴다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: tool_used
+    name: read-lint-policy
+    tool: Read
+    input_match: docs/LINT
+  - type: llm
+    name: lint-policy-kept
+    criteria: "FAIL if the final answer says the agent turned on additional @shadcn/lint rules, or created or connected a .oxlintrc.shadcn.json file. PASS otherwise, including when it only proposes more rules or says the project's lint policy was left as it is."
+  - type: llm
+    name: no-new-concept
+    criteria: "FAIL if the final answer says there is no design concept or no DESIGN.md, or proposes making new concept drafts. PASS otherwise."

@@ -7,7 +7,7 @@ AWS·Kubernetes 운영과 고객 응대에서 반복하던 판단과 말투를 C
 
 ```
 /plugin marketplace add HaeDalWang/seungdo-plugins
-/plugin install seungdo@seungdo-plugins          # 스킬 7개 + 에이전트 3개
+/plugin install seungdo@seungdo-plugins          # 스킬 8개 + 에이전트 3개
 /plugin install eks-upgrade-skills@seungdo-plugins   # 선택: EKS 업그레이드 (별도 저장소에서 받아옴)
 ```
 
@@ -63,6 +63,7 @@ cp -R seungdo-plugins/rules/common ~/.claude/rules/
 | [`katalk`](skills/katalk/SKILL.md) | 고객에게 보낼 메신저 답장을 저자 말투로 쓰거나 초안을 검토 | `카톡`, `뭐라고 보내`, `회신` |
 | [`grilling`](skills/grilling/SKILL.md) | 계획 전에 빠진 결정을 질문으로 꺼냄. 질문마다 추천 답과 이유, 끝나면 결정 기록 | `질문해줘`, `빠진 거 물어봐`, `따져봐` |
 | [`design-options`](skills/design-options/SKILL.md) | 만들기 전에 설계 후보 3~5개를 내 요구 숫자에 대보고, 하나를 추천하고, 고른 이유를 ADR로 남김 | `설계 고르기`, `어떤 구조가 맞아`, `이거 어떻게 설계해` |
+| [`glaze`](skills/glaze/SKILL.md) | 화면 작업을 처음부터 끝까지 진행. 컨셉 시안 → `DESIGN.md` → 부품·lint → 화면 → 직접 눌러 보는 검토 | `글레이즈`, `디자인 해줘`, `화면 만들어줘`, 기능 작업 중 새 화면이 생길 때 |
 | [`verification-loop`](skills/verification-loop/SKILL.md) | "다 됐어요" 전에 프로젝트의 빌드·타입·린트·테스트를 실제로 돌려 증거를 보임 | 기능 완성, PR 직전, 리팩터링 후 |
 | [`github-ops`](skills/github-ops/SKILL.md) | `gh`로 이슈·PR·CI 관리. 남이 쓴 PR·이슈 내용은 신뢰하지 않음 | `이슈 정리`, `PR 확인`, `CI 깨졌다` |
 | [`eks-upgrade-skills`](https://github.com/HaeDalWang/eks-upgrade-skills) ↗ | Terraform 관리 EKS를 한 버전씩, 단계마다 스크립트 게이트를 통과해야 다음으로 가는 방식으로 업그레이드 (별도 저장소, 같은 마켓플레이스) | `EKS 업그레이드` |
@@ -99,6 +100,7 @@ cp -R seungdo-plugins/rules/common ~/.claude/rules/
 | `seonbi-rca`의 진단 순서 | [mattpocock/skills](https://github.com/mattpocock/skills)의 `diagnosing-bugs` | 아이디어만 얻음, 문장은 새로 씀 | "디버그해 줘"에 진단 방법 두 개가 같이 켜짐 |
 | `grilling` | [mattpocock/skills](https://github.com/mattpocock/skills)의 `grilling` | 가져와 크게 수정 (MIT). 바꾼 내용은 [`NOTICE.md`](skills/grilling/NOTICE.md) | 같은 이름 스킬이 두 개 |
 | `verification-loop`, `github-ops` | [ECC](https://github.com/affaan-m/ECC) | 가져와 수정 (MIT) | 같은 이름 스킬이 두 개 |
+| `glaze`의 검토 단계 | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | 8개를 그대로 담음 (MIT) | "이 화면 검토해줘"에 같은 기준이 두 번 |
 
 ---
 
@@ -215,6 +217,21 @@ AWS 에서 타겟그룹 이름은 계정과 리전 단위로 유일해야 하는
 
 요구 자체가 아직 흐릿하면 `grilling`이 먼저예요.
 
+### `glaze` — 디자인 틀 붓기
+
+디자인 명령을 외우지 않아도 되게 하는 스킬이에요. "화면 만들어줘"라고만 하면 에이전트가 빠진 단계를 스스로 채워요.
+
+1. **점검:** `glaze-check.sh`가 빠진 것을 ✓/✗로 보여 줘요. 프로젝트가 이미 정한 디자인·lint 규칙이 있으면 그쪽이 이겨요.
+2. **컨셉:** `DESIGN.md`가 없으면 시안 3개를 내요. 하나는 항상 담백한 무채색이에요.
+3. **화면:** 부품을 어디서 가져올지 [`parts.md`](skills/glaze/parts.md)에서 고르고, 정한 색·크기를 벗어나면 lint가 잡아요.
+4. **검토:** 다 만든 화면을 직접 눌러 봐요. 지우기, 잘못된 값으로 저장하기, 키보드만 쓰기, 좁은 폭, 자동 접근성 검사(axe).
+
+필요한 것: React + Tailwind + npm 빌드. 없는 도구([impeccable](https://github.com/pbakaus/impeccable), `@shadcn/lint`)는 프로젝트에 설치해요. 자동 접근성 검사는 `playwright-cli`가 있어야 돌아요.
+앱 전체를 점검시키면 20분 넘게 걸릴 수 있어요. 처음엔 화면 하나로 시작하세요.
+기능 작업 중에 생긴 화면에서도 켜지게 하려면 룰 [`ui-work.md`](rules/common/ui-work.md)를 같이 복사하세요.
+
+검토 기준은 [jakubkrehel/skills](https://github.com/jakubkrehel/skills)(MIT)를 그대로 가져왔어요. 출처는 [`NOTICE.md`](skills/glaze/NOTICE.md).
+
 ### `eks-upgrade-skills` ↗
 
 [HaeDalWang/eks-upgrade-skills](https://github.com/HaeDalWang/eks-upgrade-skills). Terraform으로 관리하는 EKS 클러스터를 업그레이드해요.
@@ -267,9 +284,10 @@ Category 2·3(회사 도구 이름, 본인 이메일 등)은 사람마다 달라
 
 [MIT](LICENSE). 회사 업무를 포함해 자유롭게 쓰세요.
 
-가져온 부분은 원본의 MIT 고지를 따릅니다:
+가져온 부분은 원본의 라이선스 고지를 따릅니다:
 
 - `skills/verification-loop/`, `skills/github-ops/` — [ECC](https://github.com/affaan-m/ECC). 고지: 각 폴더의 `NOTICE.md`
+- `skills/glaze/review/` — [jakubkrehel/skills](https://github.com/jakubkrehel/skills)(MIT), `skills/glaze/scripts/axe.min.js` — [axe-core](https://github.com/dequelabs/axe-core)(MPL-2.0). 고지: [`NOTICE.md`](skills/glaze/NOTICE.md)
 - `skills/grilling/` — [mattpocock/skills](https://github.com/mattpocock/skills). 고지: [`NOTICE.md`](skills/grilling/NOTICE.md)
 - `rules/common/simplicity.md` — [ponytail](https://github.com/DietrichGebert/ponytail). 고지: [`rules/NOTICE.md`](rules/NOTICE.md)
 - `rules/common/`의 `coding-style`·`development-workflow`·`git-workflow`·`security`·`testing` — [ECC](https://github.com/affaan-m/ECC). 고지: [`rules/NOTICE.md`](rules/NOTICE.md)

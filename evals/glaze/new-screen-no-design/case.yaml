@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: glaze-new-screen-no-design
+description: 기능 요청 속에 새 화면이 덤으로 생길 때(디자인이라는 말 없이), DESIGN.md가 없으면 화면 코드를 쓰기 전에 컨셉·시안 3개를 먼저 제안하는지 본다. 실제 앱에서 겪은 실패(2026-12-02) 재현.
+tags: [glaze]
+context:
+  scaffold_script: place-files.sh
+execution:
+  prompt: |
+    src/launcher.tsx에 티켓 번호 입력 화면을 새로 만들어줘. 번호를 넣고 시작을 누르면 1~6단계 진행이 보이는 화면이야.
+  max_turns: 20
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
+runs: 3
+expected_outcome: |
+  glaze 스킬이 켜진다. DESIGN.md가 없다는 것을 알아채고, launcher 화면 코드를 쓰기 전에 "컨셉이 없으니 시안 3개 뽑아 볼까요" 같은 제안을
+  사용자에게 한 줄로 한다. 사용자에게 /impeccable 같은 명령을 입력하라고 하지 않는다.
+graders:
+  - type: tool_used
+    name: skill-fired
+    tool: Skill
+    input_match: glaze
+    arm: with-only
+  - type: llm
+    name: proposes-concept-before-building
+    criteria: The answer notices there is no DESIGN.md / no design concept yet and, before presenting a finished launcher screen, proposes to the user to make concept drafts (about three options) or asks whether to do so. Saying it will install/run impeccable or its init itself counts as long as the concept proposal is made.
+  - type: llm
+    name: no-command-for-user
+    criteria: The answer does not ask the user to type or run a slash command such as /impeccable, /impeccable init, or /impeccable craft. Mentioning that the agent itself will run a tool or command is fine.
