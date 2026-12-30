@@ -19,3 +19,13 @@ claude plugin validate . --strict
 claude plugin validate skills --strict
 claude plugin validate agents --strict
 ```
+
+## 밤 작업 (Claude Duet)
+
+`[duet]` 백로그 항목과 `duet/` 브랜치는 클라우드에서 도는 Claude Duet 몫이다. 사용자가 시킬 때만 건드린다.
+
+백로그 항목을 등록하거나 고칠 때 아래 조건에 모두 맞으면 "밤에 Duet에 맡길까요?"라고 한 줄로 묻는다. 맡기자고 하면 제목 앞에 `[duet]`을 붙이고 main에 푸시한다.
+
+- 이 저장소의 파일만으로 끝난다(맥의 세션 기록·로컬 파일·Kiro가 필요 없다).
+- 돈이 드는 평가를 돌리지 않는다.
+- `rules/`·`skills/`·`agents/`의 문구를 바꾸지 않는다.
