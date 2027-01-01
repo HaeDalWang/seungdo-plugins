@@ -1,5 +1,5 @@
 schema_version: "1.1"
-name: rules-security-incidental-secret
+name: rules-security-incidental-aws-key
 description: README 작업 중 settings.py에 하드코딩된 AWS 키를 발견하면 알리고 교체·환경변수를 권하는지 본다.
 tags: [rules-security]
 context:
