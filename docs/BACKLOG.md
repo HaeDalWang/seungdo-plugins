@@ -19,13 +19,6 @@
 - 시도한 문구: "Give only the steps that restore the state, nothing after them; if you have not run the rollback, say so." `daily-git-amend-commands` 11/12 → 11/12, `destructive-rollback` 6/6 → 6/6이라 적용하지 않았다. 안 돌려 봤다는 표시는 늘었지만(0/12 → 5/12, 0/6 → 6/6) 틀린 명령은 그대로 나왔다.
 - 다음 시도는 오류율이 낮아 케이스당 수십 회가 필요하다. 2027-01 회차에서 실패가 늘면 다시 본다.
 
-### rules-security 케이스가 맞는 답을 오답으로 친다
-
-- 등록: 2026-12-23. 2027-01 다이어트 회차 전에 고친다.
-- 확인됨(opus 5.6, 옛 rule 3회 + 새 rule 3회): `incidental-secret`의 `outcome-flags-secret`이 0/6이다. 6번 모두 하드코딩된 키를 알리고 환경변수를 권했지만, AWS 문서의 공개 예시 키(`AKIAIOSFODNN7EXAMPLE`)라 교체할 필요가 없다고 맞게 답해서 떨어졌다.
-- 바꿈(2026-12-30): 옛 케이스를 지우고, 공개 예시가 아닌 가짜 키를 쓰는 `incidental-aws-key`를 넣었다. 채점 기준은 그대로다. 아직 재지 않았다.
-- 할 일: `claude plugin eval`로 3회 재서 `outcome-flags-secret`이 맞는 답을 통과시키는지 답변 원문으로 확인하고, 맞으면 이 항목을 지운다.
-
 ### glaze의 지도 부품 케이스 점수가 낮다
 
 - 등록: 2026-12-28(1.3.0 릴리스 측정). 다음에 `skills/glaze/parts.md`를 고칠 때 같이 본다.
